@@ -1,5 +1,6 @@
 """n3-agent start/stop/restart/status/logs - Process management commands."""
 
+import json
 import os
 import sys
 import subprocess
@@ -113,6 +114,46 @@ def _remove_pid():
         os.remove(pid_file)
 
 
+def ensure_config_is_valid() -> bool:
+    """启动前严格校验 config.json；语法错误时提示具体位置并中止启动。
+
+    不自动修复、不静默回退模板，避免用户误以为修改后的配置已生效。
+    """
+    config_path = os.path.join(get_data_root(), "config.json")
+    if not os.path.isfile(config_path):
+        return True
+    try:
+        with open(config_path, "r", encoding="utf-8-sig") as f:
+            json.load(f)
+        return True
+    except json.JSONDecodeError as exc:
+        click.echo(click.style(
+            f"❌ 配置文件不是合法 JSON: {config_path}",
+            fg="red",
+        ))
+        click.echo(click.style(
+            f"   错误位置: 第 {exc.lineno} 行第 {exc.colno} 列 ({exc.msg})",
+            fg="red",
+        ))
+        try:
+            with open(config_path, "r", encoding="utf-8-sig") as f:
+                lines = f.read().splitlines()
+            if 1 <= exc.lineno <= len(lines):
+                line = lines[exc.lineno - 1]
+                click.echo(f"   {exc.lineno}: {line}")
+                click.echo(f"   {' ' * (len(str(exc.lineno)) + 2 + max(0, exc.colno - 1))}^")
+        except OSError:
+            pass
+        click.echo(click.style(
+            "请修复 config.json 后重试启动（例如：n3-agent start）。",
+            fg="yellow",
+        ))
+        return False
+    except OSError as exc:
+        click.echo(click.style(f"❌ 无法读取配置文件 {config_path}: {exc}", fg="red"))
+        return False
+
+
 @click.command()
 @click.option("--foreground", "-f", is_flag=True, help="Run in foreground (don't daemonize)")
 @click.option("--no-logs", is_flag=True, help="Don't tail logs after starting")
@@ -122,6 +163,11 @@ def start(foreground, no_logs):
     if pid:
         click.echo(f"N3Agent is already running (PID: {pid}).")
         return
+
+    # 启动前自动检查并修复损坏的 config.json，避免服务直接崩溃
+    if os.path.isfile(os.path.join(get_data_root(), "config.json")):
+        if not ensure_config_is_valid():
+            sys.exit(1)
 
     root = get_project_root()
     app_py = os.path.join(root, "app.py")

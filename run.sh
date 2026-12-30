@@ -1581,11 +1581,12 @@ install_mode() {
     # Install dependencies and configure
     install_dependencies
     local _cfg_file="$(data_dir)/config.json"
-    if [ -f "$_cfg_file" ] && ! $PYTHON_CMD -c "import json, sys; json.load(open(sys.argv[1], encoding='utf-8'))" "$_cfg_file" > /dev/null 2>&1; then
-        local _cfg_bad="${_cfg_file}.broken.$(date +%s)"
-        echo -e "${RED}❌ 现有配置不是合法 JSON: ${_cfg_file}${NC}"
-        echo -e "${YELLOW}已备份到 ${_cfg_bad}，将重新进入配置流程。${NC}"
-        mv "$_cfg_file" "$_cfg_bad"
+    if [ -f "$_cfg_file" ]; then
+        # 配置有语法错误时直接中止并提示修复，绝不自动回退模板继续启动
+        if ! (cd "${BASE_DIR}" && $PYTHON_CMD -c "import sys; from cli.commands.process import ensure_config_is_valid; sys.exit(0 if ensure_config_is_valid() else 1)"); then
+            echo -e "${YELLOW}请修复 ${_cfg_file} 后重新运行 ./run.sh 或 n3-agent start。${NC}"
+            exit 1
+        fi
     fi
     if [ -f "$(data_dir)/config.json" ]; then
         # Left by the desktop app or an earlier install: use it as it is.
