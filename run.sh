@@ -324,7 +324,14 @@ esac
 # Detect if in project directory
 IS_PROJECT_DIR=false
 if [ -f "${BASE_DIR}/config-template.json" ] && [ -f "${BASE_DIR}/app.py" ]; then
-    IS_PROJECT_DIR=true
+    # 只把 pyproject 标记为 n3agent 的目录视为本项目，避免误把旧 CowAgent 目录当新项目安装
+    if [ -f "${BASE_DIR}/pyproject.toml" ] && grep -q '^name = "n3agent"' "${BASE_DIR}/pyproject.toml" 2>/dev/null; then
+        IS_PROJECT_DIR=true
+    else
+        echo -e "${RED}❌ 当前目录看起来是旧版 CowAgent 项目: ${BASE_DIR}${NC}"
+        echo -e "${YELLOW}请回到上级目录重新运行一行安装，例如: cd ~ && bash <(curl -fsSL https://raw.githubusercontent.com/Aqvdrt/N3Agent/master/run.sh)${NC}"
+        exit 1
+    fi
 fi
 
 # Directory holding config.json and the logs; mirrors cli/data_root.py.
@@ -510,8 +517,71 @@ clone_project() {
     sleep 1
 }
 
+# Clean up legacy CowAgent installation / running process / shadowed cli package.
+cleanup_legacy_cowagent() {
+    local _python="${PYTHON_CMD:-python3}"
+
+    # 先尝试通过旧 CLI 停止服务（旧 PID 文件在它自己的项目目录里）
+    if command -v cow &> /dev/null; then
+        cow stop > /dev/null 2>&1 || true
+    fi
+
+    # 停止当前仍由旧 CowAgent 目录启动的 app.py 进程（cmdline 或 /proc cwd 命中）
+    local _pid _cmd _cwd
+    for _pid in $(ps -eo pid= 2>/dev/null | tr -d ' '); do
+        [ -z "$_pid" ] && continue
+        [ "$_pid" = "$$" ] && continue
+        [ -r "/proc/$_pid/cmdline" ] || continue
+        _cmd=$(tr '\0' ' ' < "/proc/$_pid/cmdline" 2>/dev/null || true)
+        _cwd=$(readlink "/proc/$_pid/cwd" 2>/dev/null || true)
+        case "$_cmd" in
+            *CowAgent*app.py*)
+                kill "$_pid" > /dev/null 2>&1 || true
+                ;;
+            *python*app.py*)
+                case "$_cwd" in
+                    */CowAgent) kill "$_pid" > /dev/null 2>&1 || true ;;
+                esac
+                ;;
+        esac
+    done
+
+    # 如果 9899 端口仍被旧 CowAgent 占用，也一并释放
+    if command -v ss &> /dev/null; then
+        local _port_pid _port_cwd
+        _port_pid=$(ss -ltnp 2>/dev/null | awk '/:9899 / { if (match($0, /pid=[0-9]+/)) { print substr($0, RSTART+4, RLENGTH-4); exit } }')
+        if [ -n "$_port_pid" ]; then
+            _port_cwd=$(readlink "/proc/$_port_pid/cwd" 2>/dev/null || true)
+            case "$_port_cwd" in
+                *CowAgent*) kill "$_port_pid" > /dev/null 2>&1 || true ;;
+            esac
+        fi
+    fi
+
+    # 卸载旧 CowAgent / 残留 n3agent 元数据，避免同名的顶层 cli 包互相遮蔽
+    if $_python -m pip show cowagent > /dev/null 2>&1; then
+        echo -e "${YELLOW}⚠️  Detected legacy CowAgent package; unloading it to avoid cli module conflict...${NC}"
+    fi
+    $_python -m pip uninstall -y cowagent n3agent > /dev/null 2>&1 || true
+
+    local _site
+    _site=$($_python -c "import sysconfig; print(sysconfig.get_paths()['purelib'])" 2>/dev/null || true)
+    if [ -n "$_site" ] && [ -d "$_site" ]; then
+        find "$_site" -maxdepth 1 \( -name '__editable__*cowagent*' -o -name '__editable__*n3agent*' -o -name '*cowagent*.pth' -o -name '*n3agent*.pth' \) -delete 2>/dev/null || true
+        # 旧 CowAgent 以非 editable 方式留下的 cli 包会优先被导入，确认标记后移除
+        if [ -d "$_site/cli" ] && grep -q "CowAgent CLI" "$_site/cli/cli.py" 2>/dev/null; then
+            rm -rf "$_site/cli"
+            echo -e "${YELLOW}⚠️  Removed stale CowAgent cli package from $_site.${NC}"
+        fi
+    fi
+
+    # 等旧进程退出
+    sleep 1
+}
+
 # Install dependencies
 install_dependencies() {
+    cleanup_legacy_cowagent
     echo -e "${GREEN}📦 Installing dependencies...${NC}"
     # Pick the pip index by install language, then fall back to the other if the
     # preferred one is unreachable:
@@ -586,16 +656,6 @@ install_dependencies() {
 
     rm -f /tmp/pip_install.log
 
-    # 旧 CowAgent 与 N3Agent 共享顶层 `cli` 包；若旧包仍以 editable 方式安装，
-    # pip 的 finder 可能先导入旧代码，导致 `n3-agent` 实际运行 /root/CowAgent 的旧 CLI。
-    if $PYTHON_CMD -m pip show cowagent > /dev/null 2>&1; then
-        echo -e "${YELLOW}⚠️  Detected legacy CowAgent package; stopping and removing it to avoid cli module conflict...${NC}"
-        if command -v cow &> /dev/null; then
-            cow stop > /dev/null 2>&1 || true
-        fi
-        $PYTHON_CMD -m pip uninstall -y cowagent > /dev/null 2>&1 || true
-    fi
-
     # Register `n3-agent` CLI command via editable install
     echo -e "${YELLOW}Registering n3-agent CLI...${NC}"
     set +e
@@ -610,7 +670,10 @@ install_dependencies() {
         _cli_root=$(cd /tmp && $PYTHON_CMD -c "import os, cli; print(os.path.dirname(os.path.dirname(os.path.abspath(cli.__file__))))" 2>/dev/null || true)
         if [ -n "$_cli_root" ] && [ "$_cli_root" != "$BASE_DIR" ]; then
             echo -e "${YELLOW}⚠️  n3-agent still resolves to $_cli_root; cleaning conflicting legacy install...${NC}"
-            $PYTHON_CMD -m pip uninstall -y cowagent > /dev/null 2>&1 || true
+            $PYTHON_CMD -m pip uninstall -y cowagent n3agent > /dev/null 2>&1 || true
+            if [ "$_cli_root" != "$BASE_DIR" ] && [ -f "$_cli_root/cli/cli.py" ] && grep -q "CowAgent CLI" "$_cli_root/cli/cli.py" 2>/dev/null; then
+                rm -rf "$_cli_root/cli"
+            fi
             $PYTHON_CMD -m pip install -e . --force-reinstall --no-deps $PIP_EXTRA_ARGS $PIP_MIRROR > "$_cli_install_log" 2>&1
             _cli_root=$(cd /tmp && $PYTHON_CMD -c "import os, cli; print(os.path.dirname(os.path.dirname(os.path.abspath(cli.__file__))))" 2>/dev/null || true)
         fi
