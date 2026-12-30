@@ -12,8 +12,8 @@
     "dark": "#228547"
   },
   "logo": {
-    "light": "/images/logo.jpg",
-    "dark": "/images/logo.jpg"
+    "light": "/images/logo.png",
+    "dark": "/images/logo.png"
   },
   "favicon": "/images/favicon.ico",
   "navbar": {

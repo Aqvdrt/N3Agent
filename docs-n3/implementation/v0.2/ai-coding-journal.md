@@ -139,3 +139,42 @@
 - `docker/docker-compose.yml` 改为 `build` 本地镜像 `n3agent:latest`，卷名 `n3-agent`/`n3-agent-data`。
 - `project-dev-workflow.md` 新增「服务器部署」（systemd、CLI daemon、Docker、数据备份）与「一行安装」两节。
 - 验证：`tests/test_update_service_timeouts.py` 5 passed；当前环境无法直连 GitHub（curl 返回 000），一行安装的远端可达性需在部署环境验证。
+
+
+## 2026-12-31 移动端运行与构建变量统一 N3AGENT_ 前缀 [待确认]
+
+**背景**：手机端原生壳仍沿用上游 `COW_*` 环境变量、`~/.cow` 数据目录与 Android 签名/构建属性，导致与后端已改名的 `N3AGENT_*` 脱节，且 CI 的 `N3AGENT_RELEASE_*` 与 Gradle 期望的 `COW_RELEASE_*` 不一致。
+
+### 改动
+
+- Android `CowKernel.kt`、iOS `CowKernel.m`、HarmonyOS `CowKernelModule.ets`：启动内嵌内核时环境变量改为 `N3AGENT_DEPLOYMENT`、`N3AGENT_DATA_DIR`、`N3AGENT_WEB_PORT`、`N3AGENT_LANG`；数据目录与首次配置判断由 `~/.cow` 改为 `~/.n3-agent`，注释同步。
+- Android `app/build.gradle`：签名属性改为 `N3AGENT_RELEASE_STORE_FILE/STORE_PASSWORD/KEY_ALIAS/KEY_PASSWORD`；构建参数改为 `-Pn3agentPython`、`-Pn3agentAppControl`、`-Pn3agentAppVersion`。
+- 同步 `.github/workflows/release-android.yml` 的 Gradle 参数、`mobile/ios/Podfile` 的 `N3AGENT_PYTHON`、`mobile/README.md` 与 `project-dev-workflow.md` 的签名/参数说明。
+
+### 保留
+
+- `mobile/harmony/...` 中的内部宏 `COW_ARKTS_METHOD`、`COW_KERNEL_PYTHON` 与模块常量 `COW_*_MODULE` 属原生代码内部标识，未对外暴露，暂不改名。
+- 外部服务标识继续保留。
+
+### 验证
+
+- 全量检索 `mobile/`、CI 与 v0.2 文档，运行/构建相关的旧 `COW_*` / `cowPython` / `cowApp*` 已清理；`git diff --check` 通过。
+
+### 追加：Android 正式包打包成功
+
+- 失败原因：`mobile/src/components` 中仍保留 `CowAgentSignIn.tsx` / `CowAgentServicePanel.tsx` 文件名，但 `ProviderSheet.tsx` / `OnboardingGuide.tsx` 已改为导入 `./N3AgentSignIn` / `./N3AgentServicePanel`，Metro 打包 release JS 时报模块不存在。
+- 处理：将两个文件重命名为 `N3AgentSignIn.tsx`、`N3AgentServicePanel.tsx`（内部导出已是 `useN3AgentSignIn`、`N3AgentServicePanel`），`pnpm run typecheck` 通过。
+- 配置 `JAVA_HOME=/opt/homebrew/opt/openjdk@17` 与 Python 3.13 PATH 后执行 `./gradlew assembleRelease`，`BUILD SUCCESSFUL`，产出 `mobile/android/app/build/outputs/apk/release/app-release.apk`（约 93M，已用 `N3AGENT_RELEASE_*` 正式签名）。
+
+
+## 2026-12-31 全项目 Logo 替换为 n3_logo_fold.png [待确认]
+
+- 以 `desktop/resources/n3_logo_fold.png` 为源，重新生成全端图标：桌面端 `resources/icon.png/.ico/.icns`、渲染端 `assets/logo.png` / `n3_logo.png`；Web 与文档 `logo.jpg`、`favicon.ico`、`guest/launcher.jpg`；Android `mipmap-*` 启动图标与 `drawable-*` 自适应前景；iOS `AppIcon.appiconset`、`LaunchLogo` 及 `AppIcon.icon/Assets/logo.svg`；HarmonyOS `app_icon.png`、`startIcon.png`；移动端内嵌 `mobile/src/assets/logo-mark.png`。
+- 不透明图标统一以白色为底合成，Android 自适应前景保留透明背景并维持 2/3 安全区；`icon.icns` 已通过 `iconutil` 解包校验，ICO 各尺寸已校验。
+
+
+## 2026-12-31 全项目图标改用 n3_logo_fold.svg 并保留透明背景 [待确认]
+
+- 以 `desktop/resources/n3_logo_fold.svg` 为源，用 `sips` 直接矢量栅格化，重新生成全端透明 RGBA 图标：桌面端 `icon.png/.ico/.icns`、渲染端 `logo.png`、`n3_logo.png`；Android mipmap 与自适应前景（2/3 安全区）；iOS AppIcon/LaunchLogo 与 Icon Composer `logo.svg`；HarmonyOS `app_icon.png`、`startIcon.png`；移动端 `logo-mark.png`；Web/文档 `favicon.ico`。
+- 因 JPEG 不支持透明，Web 与文档 logo 改为 PNG：新增 `channel/web/static/logo.png`、`channel/web/static/guest/launcher.png`、`docs/images/logo.png`，删除对应 `.jpg`，同步更新 Web 模板/JS、桌面端引用、访客分享默认图 MIME 与 `docs/docs.json`；更新 `tests/test_guest_share.py` 断言为 `image/png`。
+- 验证：所有 PNG/ICO/ICNS 角点 alpha=0；`node --check` 通过；`tests/test_guest_share.py`、`test_web_console_assets.py`、`test_web_themes.py` 共 103 passed, 1 skipped。

@@ -53,7 +53,7 @@ const StatusScreen: React.FC<StatusScreenProps> = ({ status, error, code, path, 
             <product.slots.StatusLogo />
           </div>
         ) : (
-          <img src="./logo.jpg" alt="Agent" className="w-16 h-16 rounded-2xl mx-auto shadow-lg shadow-primary-500/20" />
+          <img src="./logo.png" alt="Agent" className="w-16 h-16 rounded-2xl mx-auto shadow-lg shadow-primary-500/20" />
         )}
 
         {status === 'connecting' && (

@@ -100,15 +100,15 @@ export class CowKernelModule extends TurboModule {
     prefs.putSync(PORT_KEY, port);
     await prefs.flush();
 
-    // The kernel keeps its workspace under ~/cow, like on a desktop.
+    // The kernel keeps its workspace under ~/n3-agent, like on a desktop.
     const home = context.filesDir;
     const python = `${home}/python`;
     const sources = `${home}/cow-kernel`;
     await this.installAssets(prefs, python, sources);
 
-    // First launch only: later the app's Settings owns cow_lang via the API.
+    // First launch only: later the app's Settings owns n3agent_lang via the API.
     // Blank (ignored by the kernel) otherwise, as a restart keeps os.environ.
-    const firstRun = !fileIo.accessSync(`${home}/.cow/config.json`);
+    const firstRun = !fileIo.accessSync(`${home}/.n3-agent/config.json`);
     const language = i18n.System.getSystemLanguage().toLowerCase();
     const started = kernel.start({
       pythonHome: python,
@@ -121,11 +121,11 @@ export class CowKernelModule extends TurboModule {
         'TMPDIR': context.cacheDir,
         // OpenSSL finds no CA store on HarmonyOS; urllib-based HTTPS needs one.
         'SSL_CERT_FILE': `${python}/cacert.pem`,
-        'COW_DEPLOYMENT': 'mobile',
-        'COW_DATA_DIR': `${home}/.cow`,
-        'COW_WEB_PORT': `${port}`,
+        'N3AGENT_DEPLOYMENT': 'mobile',
+        'N3AGENT_DATA_DIR': `${home}/.n3-agent`,
+        'N3AGENT_WEB_PORT': `${port}`,
         'WEB_PASSWORD': password,
-        'COW_LANG': !firstRun ? '' : language.startsWith('zh') ? 'zh' : 'en',
+        'N3AGENT_LANG': !firstRun ? '' : language.startsWith('zh') ? 'zh' : 'en',
       },
     });
     if (!started) {

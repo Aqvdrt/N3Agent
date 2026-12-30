@@ -77,16 +77,16 @@ def jscFlavor = 'io.github.react-native-community:jsc-android:2026004.+'
  * The embedded agent kernel: the same Python code a server runs, copied by
  * mobile/kernel/bundle.py into the app's assets and started by CowKernelModule.
  * Building needs Python 3.13 on the build machine (Chaquopy requires the app's
- * major.minor); point -PcowPython at it if it isn't `python3.13` on PATH.
+ * major.minor); point -Pn3agentPython at it if it isn't `python3.13` on PATH.
  */
-def cowPython = (findProperty("cowPython") ?: "python3.13").toString()
+def n3agentPython = (findProperty("n3agentPython") ?: "python3.13").toString()
 def kernelDir = file("../../kernel")
 def kernelAssetsDir = layout.buildDirectory.dir("generated/cow-kernel/assets").get().asFile
 
 chaquopy {
     defaultConfig {
         version = "3.13"
-        buildPython(cowPython)
+        buildPython(n3agentPython)
         pip {
             install("-r", new File(kernelDir, "requirements.txt").path)
         }
@@ -98,22 +98,22 @@ def bundleCowKernel = tasks.register("bundleCowKernel", Exec) {
     outputs.dir(kernelAssetsDir)
     // A plain copy of ~400 files: cheaper to redo than to track every source.
     outputs.upToDateWhen { false }
-    commandLine cowPython, new File(kernelDir, "bundle.py").path, new File(kernelAssetsDir, "cow-kernel").path
+    commandLine n3agentPython, new File(kernelDir, "bundle.py").path, new File(kernelAssetsDir, "cow-kernel").path
 }
 preBuild.dependsOn(bundleCowKernel)
 
 /**
  * Release signing key, from ~/.gradle/gradle.properties or the environment, never this repo:
- * COW_RELEASE_STORE_FILE, COW_RELEASE_STORE_PASSWORD, COW_RELEASE_KEY_ALIAS, COW_RELEASE_KEY_PASSWORD.
+ * N3AGENT_RELEASE_STORE_FILE, N3AGENT_RELEASE_STORE_PASSWORD, N3AGENT_RELEASE_KEY_ALIAS, N3AGENT_RELEASE_KEY_PASSWORD.
  * A release APK must carry it: phones only update an app in place under the same key, and
  * one signed with another can only be installed after uninstalling, which deletes the app's data.
  * Without the key, build a debug APK (assembleDebug) to test.
  */
 def releaseSigning = { String name -> findProperty(name) ?: System.getenv(name) }
-def hasReleaseKey = releaseSigning('COW_RELEASE_STORE_FILE') != null
+def hasReleaseKey = releaseSigning('N3AGENT_RELEASE_STORE_FILE') != null
 gradle.taskGraph.whenReady { graph ->
     if (!hasReleaseKey && graph.allTasks.any { it.project == project && it.name ==~ /package\w*Release\w*/ }) {
-        throw new GradleException("COW_RELEASE_STORE_FILE is not set: release builds need the release key (use assembleDebug to test).")
+        throw new GradleException("N3AGENT_RELEASE_STORE_FILE is not set: release builds need the release key (use assembleDebug to test).")
     }
 }
 
@@ -121,9 +121,9 @@ gradle.taskGraph.whenReady { graph ->
  * Operating other apps (the phone_ui tool) runs through an accessibility service, declared in
  * src/control/AndroidManifest.xml. Every build carries it; the user still turns it on in the
  * system's accessibility settings. App stores review accessibility services apart, so a build
- * meant for one can leave it out with -PcowAppControl=false.
+ * meant for one can leave it out with -Pn3agentAppControl=false.
  */
-def appControl = (findProperty("cowAppControl") ?: "true").toString().toBoolean()
+def appControl = (findProperty("n3agentAppControl") ?: "true").toString().toBoolean()
 
 android {
     ndkVersion rootProject.ext.ndkVersion
@@ -138,8 +138,8 @@ android {
         // Minutes since 1970: every build is newer than the last, so phone installers update in place.
         versionCode((int) (System.currentTimeMillis() / 60000L))
         // The app is versioned apart from the kernel inside, in mobile/package.json, which the
-        // iOS MARKETING_VERSION matches; a release build may stamp it with -PcowAppVersion.
-        versionName findProperty('cowAppVersion') ?: new groovy.json.JsonSlurper().parse(file("../../package.json")).version
+        // iOS MARKETING_VERSION matches; a release build may stamp it with -Pn3agentAppVersion.
+        versionName findProperty('n3agentAppVersion') ?: new groovy.json.JsonSlurper().parse(file("../../package.json")).version
         ndk {
             // The embedded Python runtime (3.12+) only ships 64-bit builds.
             abiFilters "arm64-v8a", "x86_64"
@@ -163,10 +163,10 @@ android {
         }
         if (hasReleaseKey) {
             release {
-                storeFile file(releaseSigning('COW_RELEASE_STORE_FILE'))
-                storePassword releaseSigning('COW_RELEASE_STORE_PASSWORD')
-                keyAlias releaseSigning('COW_RELEASE_KEY_ALIAS')
-                keyPassword releaseSigning('COW_RELEASE_KEY_PASSWORD')
+                storeFile file(releaseSigning('N3AGENT_RELEASE_STORE_FILE'))
+                storePassword releaseSigning('N3AGENT_RELEASE_STORE_PASSWORD')
+                keyAlias releaseSigning('N3AGENT_RELEASE_KEY_ALIAS')
+                keyPassword releaseSigning('N3AGENT_RELEASE_KEY_PASSWORD')
             }
         }
     }

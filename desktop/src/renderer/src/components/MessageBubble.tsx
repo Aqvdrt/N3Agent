@@ -290,7 +290,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
           <product.slots.AssistantAvatar />
         </div>
       ) : (
-        <img src="./logo.jpg" alt="Agent" className="w-7 h-7 rounded-lg flex-shrink-0 mt-1" />
+        <img src="./logo.png" alt="Agent" className="w-7 h-7 rounded-lg flex-shrink-0 mt-1" />
       )}
       <div className="flex-1 min-w-0 max-w-[calc(100%-2.5rem)]">
         {speakerName && (

@@ -291,17 +291,17 @@ static NSDictionary *StartKernel(NSError **error)
       @"TMPDIR" : NSTemporaryDirectory(),
       // OpenSSL finds no CA store on iOS; urllib-based HTTPS needs one.
       @"SSL_CERT_FILE" : certs,
-      @"COW_DEPLOYMENT" : @"mobile",
-      @"COW_DATA_DIR" : [home stringByAppendingPathComponent:@".cow"],
-      @"COW_WEB_PORT" : [NSString stringWithFormat:@"%d", port],
+      @"N3AGENT_DEPLOYMENT" : @"mobile",
+      @"N3AGENT_DATA_DIR" : [home stringByAppendingPathComponent:@".n3-agent"],
+      @"N3AGENT_WEB_PORT" : [NSString stringWithFormat:@"%d", port],
       @"WEB_PASSWORD" : password,
     } mutableCopy];
-    // First launch only: later the app's Settings owns cow_lang via the API.
+    // First launch only: later the app's Settings owns n3agent_lang via the API.
     // Blank (ignored by the kernel) otherwise, as a restart keeps os.environ.
-    NSString *configPath = [home stringByAppendingPathComponent:@".cow/config.json"];
+    NSString *configPath = [home stringByAppendingPathComponent:@".n3-agent/config.json"];
     BOOL firstRun = ![NSFileManager.defaultManager fileExistsAtPath:configPath];
     NSString *preferred = NSLocale.preferredLanguages.firstObject.lowercaseString ?: @"";
-    env[@"COW_LANG"] = !firstRun ? @"" : [preferred hasPrefix:@"zh"] ? @"zh" : @"en";
+    env[@"N3AGENT_LANG"] = !firstRun ? @"" : [preferred hasPrefix:@"zh"] ? @"zh" : @"en";
 
     NSThread *thread = [[NSThread alloc] initWithBlock:^{
       NSError *initError = nil;

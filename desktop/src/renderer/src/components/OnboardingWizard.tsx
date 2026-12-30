@@ -382,7 +382,7 @@ const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) => {
           <div className="space-y-6">
             <div className="text-center space-y-2">
               <label className="relative w-16 h-16 mx-auto block cursor-pointer" title={t('onboarding_persona_avatar')}>
-                <img src={avatarPreview || './logo.jpg'} alt="" className="w-16 h-16 rounded-2xl object-cover" />
+                <img src={avatarPreview || './logo.png'} alt="" className="w-16 h-16 rounded-2xl object-cover" />
                 <span className="absolute -right-1.5 -bottom-1.5 w-6 h-6 rounded-full bg-accent text-accent-contrast border-2 border-base flex items-center justify-center">
                   <Pencil size={11} />
                 </span>

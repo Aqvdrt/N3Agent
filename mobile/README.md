@@ -7,8 +7,8 @@ Mobile client for CowAgent. One React Native 0.82 codebase, plus RNOH (React Nat
 | Platform | Needs |
 | --- | --- |
 | All | Node ≥ 20.19.4 (`nvm install 22` / `nvm use 22` recommended) |
-| Android | JDK 17, Android SDK (compileSdk 36, minSdk 24), NDK 27.1, Python 3.13 on the build machine (`-PcowPython=<path>` if it is not `python3.13` on PATH) |
-| iOS | macOS with Xcode 16+, CocoaPods, Python 3.13 on the build machine (`COW_PYTHON=<path>` if it is not `python3.13` on PATH) |
+| Android | JDK 17, Android SDK (compileSdk 36, minSdk 24), NDK 27.1, Python 3.13 on the build machine (`-Pn3agentPython=<path>` if it is not `python3.13` on PATH) |
+| iOS | macOS with Xcode 16+, CocoaPods, Python 3.13 on the build machine (`N3AGENT_PYTHON=<path>` if it is not `python3.13` on PATH) |
 | HarmonyOS | DevEco Studio 6.x (target SDK 6.0.0(20), compatible with 5.0.0(12)), a device or emulator |
 
 ## Quick start
@@ -31,8 +31,8 @@ platform modules such as the recorder, file picker and media player use `.web.ts
 
 ### Android release signing
 
-Release builds are signed with the keystore described by the `COW_RELEASE_STORE_FILE`,
-`COW_RELEASE_STORE_PASSWORD`, `COW_RELEASE_KEY_ALIAS` and `COW_RELEASE_KEY_PASSWORD` Gradle properties.
+Release builds are signed with the keystore described by the `N3AGENT_RELEASE_STORE_FILE`,
+`N3AGENT_RELEASE_STORE_PASSWORD`, `N3AGENT_RELEASE_KEY_ALIAS` and `N3AGENT_RELEASE_KEY_PASSWORD` Gradle properties.
 Put them in `gradle.properties` under your Gradle user home (or export them as environment variables), never in
 this repo. Without them the release build falls back to the public debug keystore and is for testing only.
 
@@ -90,7 +90,7 @@ server. "Run on this phone" on the login screen starts it; remote servers stay a
   Python packages bundled with them.
 - The native `CowKernel` module copies the sources to app storage, starts the web channel on a free loopback port
   with a random password, and exposes `start()` to JS as `NativeModules.CowKernel`.
-- The core runs with `COW_DEPLOYMENT=mobile`: web channel only, loopback only, no plugins, no `bash` / `browser`
+- The core runs with `N3AGENT_DEPLOYMENT=mobile`: web channel only, loopback only, no plugins, no `bash` / `browser`
   tools and no stdio MCP servers. Data and workspace live in the app's private storage.
 
 Android embeds Python through Chaquopy (64-bit ABIs only); the module is in

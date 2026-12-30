@@ -70,19 +70,19 @@ object CowKernel {
     val environ = os["environ"]!!
     val home = context.filesDir
     val env = mutableMapOf(
-      // The kernel keeps its workspace under ~/cow, like on a desktop.
+      // The kernel keeps its workspace under ~/n3-agent, like on a desktop.
       "HOME" to home.path,
       "TMPDIR" to context.cacheDir.path,
-      "COW_DEPLOYMENT" to "mobile",
-      "COW_DATA_DIR" to File(home, ".cow").path,
-      "COW_WEB_PORT" to port.toString(),
+      "N3AGENT_DEPLOYMENT" to "mobile",
+      "N3AGENT_DATA_DIR" to File(home, ".n3-agent").path,
+      "N3AGENT_WEB_PORT" to port.toString(),
       "WEB_PASSWORD" to password,
     )
-    // First launch only: later the app's Settings owns cow_lang via the API.
+    // First launch only: later the app's Settings owns n3agent_lang via the API.
     // Blank (ignored by the kernel) otherwise, as a restart keeps os.environ.
-    val firstRun = !File(home, ".cow/config.json").isFile
+    val firstRun = !File(home, ".n3-agent/config.json").isFile
     val lang = Locale.getDefault().language.lowercase(Locale.ROOT)
-    env["COW_LANG"] = if (!firstRun) "" else if (lang.startsWith("zh")) "zh" else "en"
+    env["N3AGENT_LANG"] = if (!firstRun) "" else if (lang.startsWith("zh")) "zh" else "en"
     env.forEach { (key, value) -> environ.callAttr("__setitem__", key, value) }
     py.getModule("sys")["path"]!!.callAttr("insert", 0, sources.path)
     os.callAttr("chdir", context.filesDir.path)

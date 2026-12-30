@@ -484,7 +484,7 @@ function _personaStepHtml(name) {
     return `
         <div class="text-center">
             <label class="relative w-14 h-14 mx-auto block cursor-pointer" title="${escapeHtml(t('persona_avatar'))}">
-                <img id="persona-avatar-img" src="/assets/logo.jpg" alt="" class="w-14 h-14 rounded-2xl object-cover">
+                <img id="persona-avatar-img" src="/assets/logo.png" alt="" class="w-14 h-14 rounded-2xl object-cover">
                 <span class="absolute -right-1.5 -bottom-1.5 w-6 h-6 rounded-full bg-primary-500 text-white border-2 border-white dark:border-slate-900 flex items-center justify-center">
                     <i class="fas fa-pen text-[10px]"></i>
                 </span>

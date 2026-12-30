@@ -228,12 +228,12 @@ class GuestPageHandler:
         return (html.replace("{{N3AGENT_DEFAULT_LANG}}", i18n.get_language())
                 .replace("{{GUEST_LANG}}", language)
                 .replace("{{GUEST_BRAND}}", json.dumps(brand).replace("<", "\\u003c"))
-                .replace("{{GUEST_LOGO}}", brand["logo"] or "/assets/logo.jpg")
+                .replace("{{GUEST_LOGO}}", brand["logo"] or "/assets/logo.png")
                 .replace("{{GUEST_ICON}}", brand["logo"] or "/assets/favicon.ico"))
 
 
 _LAUNCHER_ICON = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "static", "guest", "launcher.jpg")
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "static", "guest", "launcher.png")
 
 
 class GuestLogoHandler:
@@ -246,7 +246,7 @@ class GuestLogoHandler:
         logo = branding.read_logo(state.profile.path)
         if logo is None:
             with open(_LAUNCHER_ICON, "rb") as f:
-                logo = (f.read(), "image/jpeg")
+                logo = (f.read(), "image/png")
         return _send_image(*logo)
 
 

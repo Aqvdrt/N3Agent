@@ -6,7 +6,7 @@
 本项目旨在构建一个能够长期陪伴用户工作、生活与成长的 AI 私人助理系统（N3Agent，fork 自 CowAgent）。
 
 **版本**: v0.2
-**最后更新**: 2026-12-30 (UTC+8) [待确认]（Agent 工作流程文档完成；阶段 2 全量数据迁移已执行并通过检索验证；运行时目录/CLI/桌面端已完成 N3Agent 独立化命名；阶段 3 真实使用观察、遗留清理待确认）
+**最后更新**: 2026-12-31 (UTC+8) [待确认]（Agent 工作流程文档完成；阶段 2 全量数据迁移已执行并通过检索验证；运行时目录/CLI/桌面端已完成 N3Agent 独立化命名；移动端运行与 Android 构建变量已统一 `N3AGENT_` 前缀；阶段 3 真实使用观察、遗留清理待确认）
 **核心理念**：基于 Markdown + Node + Relation + Memory + Evolution 的成长型助理，帮助用户 **记录过去 → 理解现在 → 辅助决策 → 规划未来**。
 
 ---
@@ -33,3 +33,8 @@
   - 阶段 3 真实使用观察：记忆召回准确度、主动提醒价值、历史检索、数据可导出性。
   - 待确认：测试残留 fact（`child-A`/`child-B`/`D-P1 ??`）与重复偏好是否清理；2 个测试账号（5 节点）不迁移、36 条 archived 不写入活跃记忆的取舍是否认可。
   - 阶段 4 之前不改造 N3Agent 核心，优先 plugins / skills / API。
+
+### 近期工程收尾
+- ✅ [待确认] 移动端原生壳环境变量与数据目录改为 `N3AGENT_*` / `~/.n3-agent`；Android 签名与 Gradle 构建参数统一为 `N3AGENT_RELEASE_*` / `n3agentPython` / `n3agentAppControl` / `n3agentAppVersion`；CI、README 与开发流程文档已同步。
+- ✅ [待确认] Android 正式签名包构建通过：修复移动端组件文件名与导入不一致（`N3AgentSignIn.tsx`、`N3AgentServicePanel.tsx`），`pnpm run typecheck` 通过，`./gradlew assembleRelease` 产出 `mobile/android/app/build/outputs/apk/release/app-release.apk`（约 93M）。
+- ✅ [待确认] 全项目 Logo 已改用 `desktop/resources/n3_logo_fold.svg` 重新生成，所有 PNG/ICO/ICNS 保留透明背景与圆角；Web/文档 logo 由 jpg 迁移为透明 png 并同步代码引用。

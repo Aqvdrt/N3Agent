@@ -516,7 +516,7 @@ const ChatPage: React.FC<ChatPageProps> = ({ baseUrl }) => {
               {product.slots?.HomeLogo ? (
                 <product.slots.HomeLogo />
               ) : (
-                <img src="./logo.jpg" alt="N3Agent" className="block w-full h-full" />
+                <img src="./logo.png" alt="N3Agent" className="block w-full h-full" />
               )}
             </div>
             <h1 className="text-xl font-semibold text-content mb-2">{t('chat_welcome')}</h1>

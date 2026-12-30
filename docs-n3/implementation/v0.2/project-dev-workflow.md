@@ -76,8 +76,8 @@
   n3-agent version                            # 应输出 n3-agent 2.3.2
   ```
   若终端找不到 `n3-agent`，确认 `~/.local/bin` 在 `PATH` 中并执行 `hash -r`。
-- **Node**：桌面端建议 Node 20+（CI 使用 Node 20）；可用 `npm` 或 `pnpm`（仓库为 `desktop/package.json`、`mobile/package.json`，脚本里混用 `npm run` 是正常的）。
-- **桌面端依赖**：`cd desktop && pnpm install`（或 `npm install`；仓库不带 `node_modules`，未安装前无法跑 `tsc` / `vite`）。
+- **Node**：桌面端建议 Node 20+（CI 使用 Node 20）；可用 `pnpm` 或 `pnpm`（仓库为 `desktop/package.json`、`mobile/package.json`，脚本里混用 `pnpm run` 是正常的）。
+- **桌面端依赖**：`cd desktop && pnpm install`（或 `pnpm install`；仓库不带 `node_modules`，未安装前无法跑 `tsc` / `vite`）。
 - **移动端**：React Native 原生环境（Android Studio / Xcode / Harmony 工具链），脚本见 `mobile/package.json`：`android`、`ios`、`harmony`、`web`、`typecheck`、`lint`；Android 打包步骤见「六、构建与打包 → 3. 移动端」。
 
 ---
@@ -106,8 +106,8 @@ n3-agent stop / restart          # 停止 / 重启
 
 ```bash
 cd /Users/dengyu/projects/N3Agent/desktop
-npm install
-npm run dev        # = npm run build && electron .
+pnpm install
+pnpm run dev        # = pnpm run build && electron .
 # 或热更新：npm run dev:hot（vite + tsc watch + electron）
 ```
 - 开发模式（`!app.isPackaged`）下主进程从**仓库根目录**拉起 Python 后端：`getBackendPath()` 返回仓库根，`PythonBackend` 依次尝试 `repo/.venv/bin/python`（Windows `.venv\Scripts\python.exe`）、`python3`/`python`，执行 `app.py`，工作目录为仓库根。
@@ -118,10 +118,10 @@ npm run dev        # = npm run build && electron .
 
 ```bash
 cd mobile
-npm install
-npm run android   # 或 ios / harmony
-npm run web       # 浏览器调试
-npm run typecheck
+pnpm install
+pnpm run android   # 或 ios / harmony
+pnpm run web       # 浏览器调试
+pnpm run typecheck
 ```
 
 ---
@@ -139,7 +139,7 @@ npm run typecheck
 .venv/bin/python -m pytest -q tests/test_openai_chat_api.py tests/test_model_catalog_api.py
 ```
 - 前端 JS 语法检查：对改动的 `channel/web/**/*.js` 执行 `node --check <file>`。
-- 打包前桌面端 `npm run build` 会跑 `vite build` + `tsc -p tsconfig.main.json` 类型检查。
+- 打包前桌面端 `pnpm run build` 会跑 `vite build` + `tsc -p tsconfig.main.json` 类型检查。
 - 记忆索引重建（需 embedding provider，读取 `~/.n3-agent` 配置）：
   ```bash
   cd /Users/dengyu/projects/N3Agent
@@ -174,8 +174,8 @@ CSC_IDENTITY_AUTO_DISCOVERY=false pnpm run dist:mac
 
 ### 2. Windows 打包
 
-- `npm run dist:win` 需要在 **Windows 主机**执行（PyInstaller 后端必须在 Windows 上构建，不能从 macOS 交叉打完整安装包）。
-- 仓库 CI `.github/workflows/release.yml` 提供矩阵：macOS arm64、macOS x64、Windows x64（Python 3.11 + Node 20，`stamp-backend-version.sh` 写入版本，`npm ci && npm run build`，`electron-builder` 产出并上传产物）。
+- `pnpm run dist:win` 需要在 **Windows 主机**执行（PyInstaller 后端必须在 Windows 上构建，不能从 macOS 交叉打完整安装包）。
+- 仓库 CI `.github/workflows/release.yml` 提供矩阵：macOS arm64、macOS x64、Windows x64（Python 3.11 + Node 20，`stamp-backend-version.sh` 写入版本，`pnpm ci && pnpm run build`，`electron-builder` 产出并上传产物）。
 
 ### 3. 移动端（Android 打包）
 
@@ -197,15 +197,16 @@ export PATH="$JAVA_HOME/bin:/opt/homebrew/opt/python@3.13/bin:$PATH"
 
 ```bash
 cd /Users/dengyu/projects/N3Agent/mobile
-npm install                 # 或 pnpm install
+pnpm install
 cd android
 ./gradlew assembleDebug
 # 如果 python3.13 不在 PATH，追加参数：
-# ./gradlew assembleDebug -PcowPython=/opt/homebrew/opt/python@3.13/bin/python3.13
+# ./gradlew assembleDebug -Pn3agentPython=/opt/homebrew/opt/python@3.13/bin/python3.13
 ```
 - 产物：`mobile/android/app/build/outputs/apk/debug/app-debug.apk`
 - 安装：`adb install -r app/build/outputs/apk/debug/app-debug.apk`
 - 首次构建会下载 Gradle 9.0.0、Android 依赖与 Chaquopy Python 包（`mobile/kernel/requirements.txt`），需要网络和较长时间。
+- 移动端可以用 pnpm：已在 `mobile/pnpm-workspace.yaml` 配置 `nodeLinker: hoisted`（pnpm 12 不再读取 `.npmrc` 的 `node-linker`），并直接声明 `@react-native/gradle-plugin` devDependency。若改了 `package.json` 需 `pnpm install --no-frozen-lockfile` 更新 `pnpm-lock.yaml`。`allowBuilds` 已放行 `dooboolab-welcome`、`hyochan-welcome`。改完依赖需 `rm -rf mobile/node_modules && pnpm install --no-frozen-lockfile` 让 hoisted 布局完整重建。
 
 **打正式签名包（release APK）**
 
@@ -220,27 +221,30 @@ keytool -genkeypair -v \
 在 `~/.gradle/gradle.properties` 写入（也可用同名环境变量）：
 
 ```properties
-COW_RELEASE_STORE_FILE=/Users/<你>/n3agent-release.keystore
-COW_RELEASE_STORE_PASSWORD=<keystore密码>
-COW_RELEASE_KEY_ALIAS=n3agent
-COW_RELEASE_KEY_PASSWORD=<key密码>
+N3AGENT_RELEASE_STORE_FILE=/Users/<你>/n3agent-release.keystore
+N3AGENT_RELEASE_STORE_PASSWORD=<keystore密码>
+N3AGENT_RELEASE_KEY_ALIAS=n3agent
+N3AGENT_RELEASE_KEY_PASSWORD=<key密码>
 ```
+
+- `<keystore密码>` 是 keystore 文件密码（`STORE_PASSWORD`）；`<key密码>` 是该 alias 对应私钥的密码（`KEY_PASSWORD`）。用上面 `keytool` 命令生成时，如果提示“Enter key password”直接回车，**两者就是同一个密码**，填一样的值即可。
+- 只是打测试包（`assembleDebug`）不需要配置以上任何签名变量，只有打正式包 `assembleRelease` 才需要。
 
 ```bash
 cd /Users/dengyu/projects/N3Agent/mobile/android
 ./gradlew assembleRelease
-# 若 python3.13 不在 PATH，同样加 -PcowPython=...
+# 若 python3.13 不在 PATH，同样加 -Pn3agentPython=...
 ```
 
 - 产物：`mobile/android/app/build/outputs/apk/release/app-release.apk`
-- 没有 `COW_RELEASE_STORE_FILE` 时 release 构建会直接报错（可先用 `assembleDebug` 测试）；正式包必须始终用同一 keystore 签名，否则无法覆盖升级且会丢数据。
-- 实时调试可用 `cd mobile && npm run android`（需模拟器/真机在线）；iOS / Harmony 分别用 `npm run ios` / `npm run harmony`（见 `mobile/package.json` 与 `.github/workflows/release-android.yml`）。
+- 没有 `N3AGENT_RELEASE_STORE_FILE` 时 release 构建会直接报错（可先用 `assembleDebug` 测试）；正式包必须始终用同一 keystore 签名，否则无法覆盖升级且会丢数据。
+- 实时调试可用 `cd mobile && pnpm run android`（需模拟器/真机在线）；iOS / Harmony 分别用 `pnpm run ios` / `pnpm run harmony`（见 `mobile/package.json` 与 `.github/workflows/release-android.yml`）。
 - 修改配对令牌前缀或协议标识时，需同步 `mobile/src/api/pairing.ts` 与后端 `channel/web` 实现。
 
 ### 4. 桌面端独立运行说明
 
 - 打包后的桌面 App **内嵌 Python 后端，可独立运行**：Electron 主进程启动后拉起 `resources/backend/n3agent-backend`，数据目录固定 `~/.n3-agent`，不依赖外部服务器；只需配置 LLM 模型与 API Key 即可对话和执行。
-- 此前"桌面端只要连后端"的表述仅适用于 `npm run dev` 开发模式（从父目录源码拉起后端）或浏览器/手机远程连接场景。
+- 此前"桌面端只要连后端"的表述仅适用于 `pnpm run dev` 开发模式（从父目录源码拉起后端）或浏览器/手机远程连接场景。
 
 ---
 
@@ -480,8 +484,8 @@ n3-agent start
 | 现象 | 原因 | 处理 |
 |---|---|---|
 | `ImportError: No module named 'web'` / 缺 `requests` | 用了系统 `python3`（3.15）而非项目 `.venv` | 用 `.venv/bin/python app.py`；重建 `.venv` 并 `pip install -r requirements.txt` |
-| 桌面端 `npm run build` 报找不到 `tsc`/`vite` | 未安装 `desktop/node_modules` | 在 `desktop/` 下 `npm install` |
-| 桌面打包后签名报错 | 本机无 Developer ID 证书 | `CSC_IDENTITY_AUTO_DISCOVERY=false npm run dist:mac` |
+| 桌面端 `pnpm run build` 报找不到 `tsc`/`vite` | 未安装 `desktop/node_modules` | 在 `desktop/` 下 `pnpm install` |
+| 桌面打包后签名报错 | 本机无 Developer ID 证书 | `CSC_IDENTITY_AUTO_DISCOVERY=false pnpm run dist:mac` |
 | 迁移重建索引时出现 `database disk image is malformed` | 旧版 `CowAgent.app` 未退出，迁移期间仍在写 `index.db` | 退出旧 App 后重开；`index.db` 完整性已核对 ok |
 | 端口冲突 | Web 控制台占 9899、桌面端占 9876 | 关闭占用进程，或让桌面端自动回退端口；不要同时跑源码 `app.py` 与桌面 dev |
 | 改协议标识后旧设备/网页掉登录 | 旧 token 前缀 `cowd.`、cookie `cow_auth_token`、localStorage 键失效 | 重新配对/登录一次 |
@@ -492,10 +496,10 @@ n3-agent start
 | `JSONDecodeError` 导致启动失败 | `~/.n3-agent/config.json` 语法错误（如缺逗号） | 新版启动前严格校验并打印出错行/列；修复该行后再 `n3-agent start`（不会自动改写配置） |
 | 数据同步提示“访问令牌无效/没有仓库权限” | 实例目录按项目真实路径哈希生成，迁移或改路径后旧设备目录里的 `assets_sync.json` 不会被当前实例读取 | 到**服务器** `http://<IP>:9899` 的「配置管理 → 数据同步」重新填仓库和令牌；或把有效 `assets_sync.json` 复制到 `~/.n3-agent/device/<当前实例目录>/`，`chmod 600` 后重启 |
 | `/api/assets/status` 500、日志 `unpack requires a buffer of 4 bytes` | `~/n3-agent/system/assets/repo.git` 复制时损坏（打包时未停服务） | `n3-agent stop && rm -rf ~/n3-agent/system/assets/repo.git && n3-agent start`，会自动重建仓库 |
-| Web 控制台图标仍是旧的 | 浏览器强缓存 favicon/图片 | 服务器确认 `channel/web/static/favicon.ico`（约 25753B）、`logo.jpg`（约 27723B）为新版后，硬刷新 `Cmd+Shift+R` / 无痕窗口；反代/CDN 时清缓存 |
+| Web 控制台图标仍是旧的 | 浏览器强缓存 favicon/图片 | 服务器确认 `channel/web/static/favicon.ico`、`logo.png` 为新版后，硬刷新 `Cmd+Shift+R` / 无痕窗口；反代/CDN 时清缓存 |
 | 桌面后端构建报 `Target module "wheel" already imported as ExcludedModule` | PyInstaller 新版 setuptools hook 与 spec 中 `excludes` 的 `wheel` 冲突 | 已从 `desktop/build/n3agent-backend.spec` 移除 `'wheel'`；确认 `.gitignore` 白名单是 `!desktop/build/n3agent-backend.spec` 且文件已提交 |
 | 桌面 Vite 报 `Could not resolve "./N3AgentSignIn"` | 改名误改组件引用，实际文件是 `CowAgentSignIn.tsx` | 引用统一为 `CowAgentSignIn`（已修复）；执行 `cd desktop && pnpm run build` 验证 |
-| Android 构建找不到 Python 3.13 / SDK / NDK | 未安装 Chaquopy 需要的 Python 3.13 或 Android SDK 组件 | 按「六、3」安装 JDK17、API36、Build-Tools 36.0.0、NDK 27.1.12297006、Python 3.13，必要时加 `-PcowPython=...` |
+| Android 构建找不到 Python 3.13 / SDK / NDK | 未安装 Chaquopy 需要的 Python 3.13 或 Android SDK 组件 | 按「六、3」安装 JDK17、API36、Build-Tools 36.0.0、NDK 27.1.12297006、Python 3.13，必要时加 `-Pn3agentPython=...` |
 | `n3-agent update` 在 Ubuntu 报 `externally-managed-environment` | 系统 Python 的 PEP 668 限制 | 已在新版 update 中自动重试 `--break-system-packages`；拉取修复后重新执行 |
 | `electron-builder` 报 `Cannot read properties of null (reading 'channel')` / 尝试发布 | 删除 `publish` 配置后 electron-builder 仍尝试生成更新信息 | `desktop/package.json` 保留 `"publish": []`，脚本使用 `--publish never`（已修复） |
 

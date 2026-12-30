@@ -235,7 +235,7 @@ function guestFileHtml(file) {
 // --- bubbles (chat/render.js) --------------------------------------------
 
 const guestBrand = window.__GUEST_BRAND__ || {};
-const GUEST_AVATAR = `<span class="bot-face"><img class="agent-avatar agent-avatar-32 guest-logo object-cover" src="${escapeHtml(guestBrand.logo || '/assets/logo.jpg')}" alt=""></span>`;
+const GUEST_AVATAR = `<span class="bot-face"><img class="agent-avatar agent-avatar-32 guest-logo object-cover" src="${escapeHtml(guestBrand.logo || '/assets/logo.png')}" alt=""></span>`;
 
 function guestStatusHtml(kind) {
     const icon = { cancelled: 'fa-circle-stop', interrupted: 'fa-circle-exclamation' }[kind];

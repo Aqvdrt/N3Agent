@@ -1231,7 +1231,7 @@ class ApiClient {
   guestShareLogoUrl(share: Pick<GuestShare, 'slug' | 'logo_version'>): string {
     return share.logo_version
       ? this.withToken(`${this.baseUrl}/api/guest-shares/${encodeURIComponent(share.slug)}/logo?v=${share.logo_version}`)
-      : `${this.baseUrl}/assets/logo.jpg`
+      : `${this.baseUrl}/assets/logo.png`
   }
 
   guestShareLogs(slug: string): Promise<{ sessions: GuestLogSession[] }> {

@@ -1,0 +1,4 @@
+nodeLinker: hoisted
+allowBuilds:
+  dooboolab-welcome: true
+  hyochan-welcome: true

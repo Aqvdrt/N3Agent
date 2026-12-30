@@ -613,7 +613,7 @@ def test_only_raster_logos_are_accepted_and_served_as_images(guest_env):
     assert json.loads(removed.data)["share"]["logo_version"] == 0
     fallback = app.request(f"/share/{share['share_token']}/api/logo")
     assert fallback.status.startswith("200")
-    assert fallback.headers["Content-Type"] == "image/jpeg"
+    assert fallback.headers["Content-Type"] == "image/png"
     assert fallback.data != _PNG
 
 

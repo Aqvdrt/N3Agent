@@ -83,7 +83,7 @@ const AgentAvatar: React.FC<AgentAvatarProps> = ({ agent, size = 32, className =
   // The default (built-in) Agent has no uploaded avatar; wear the brand face
   // instead of a bare initial disc, so its face matches the rest of the app. A
   // product supplies its own, which it may resolve per account at runtime;
-  // otherwise use the same round logo.jpg the login/chat screens and web console
+  // otherwise use the same round logo.png the login/chat screens and web console
   // use (not the wide-margin square logo.png), filled edge-to-edge with
   // object-cover so a circle face reads as a clean disc, not an octagon.
   //
@@ -101,7 +101,7 @@ const AgentAvatar: React.FC<AgentAvatarProps> = ({ agent, size = 32, className =
     }
     return (
       <img
-        src="./logo.jpg"
+        src="./logo.png"
         alt={agent?.name || 'N3Agent'}
         draggable={false}
         style={px}
