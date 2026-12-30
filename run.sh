@@ -1580,6 +1580,13 @@ install_mode() {
     
     # Install dependencies and configure
     install_dependencies
+    local _cfg_file="$(data_dir)/config.json"
+    if [ -f "$_cfg_file" ] && ! $PYTHON_CMD -c "import json, sys; json.load(open(sys.argv[1], encoding='utf-8'))" "$_cfg_file" > /dev/null 2>&1; then
+        local _cfg_bad="${_cfg_file}.broken.$(date +%s)"
+        echo -e "${RED}❌ 现有配置不是合法 JSON: ${_cfg_file}${NC}"
+        echo -e "${YELLOW}已备份到 ${_cfg_bad}，将重新进入配置流程。${NC}"
+        mv "$_cfg_file" "$_cfg_bad"
+    fi
     if [ -f "$(data_dir)/config.json" ]; then
         # Left by the desktop app or an earlier install: use it as it is.
         menu_session_end

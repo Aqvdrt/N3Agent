@@ -117,7 +117,7 @@ def _remove_pid():
 @click.option("--foreground", "-f", is_flag=True, help="Run in foreground (don't daemonize)")
 @click.option("--no-logs", is_flag=True, help="Don't tail logs after starting")
 def start(foreground, no_logs):
-    """Start CowAgent."""
+    """Start N3Agent."""
     pid = _read_pid()
     if pid:
         click.echo(f"N3Agent is already running (PID: {pid}).")
@@ -138,7 +138,7 @@ def start(foreground, no_logs):
         click.echo("Detected terminal-only channel, starting in foreground...")
 
     if foreground:
-        click.echo("Starting CowAgent in foreground...")
+        click.echo("Starting N3Agent in foreground...")
         if _IS_WIN:
             sys.exit(subprocess.call([python, app_py], cwd=root))
         else:
@@ -146,7 +146,7 @@ def start(foreground, no_logs):
             os.execv(python, [python, app_py])
     else:
         log_file = _get_log_file()
-        click.echo("Starting CowAgent...")
+        click.echo("Starting N3Agent...")
 
         popen_kwargs = dict(cwd=root)
         if _IS_WIN:
@@ -167,7 +167,7 @@ def start(foreground, no_logs):
                 **popen_kwargs,
             )
         _write_pid(proc.pid)
-        click.echo(click.style(f"✓ CowAgent started (PID: {proc.pid})", fg="green"))
+        click.echo(click.style(f"✓ N3Agent started (PID: {proc.pid})", fg="green"))
         click.echo(f"  Logs: {log_file}")
 
         if not no_logs:
@@ -177,13 +177,13 @@ def start(foreground, no_logs):
 
 @click.command()
 def stop():
-    """Stop CowAgent."""
+    """Stop N3Agent."""
     pid = _read_pid()
     if not pid:
-        click.echo("CowAgent is not running.")
+        click.echo("N3Agent is not running.")
         return
 
-    click.echo(f"Stopping CowAgent (PID: {pid})...")
+    click.echo(f"Stopping N3Agent (PID: {pid})...")
     try:
         _kill_pid(pid)
         for _ in range(30):
@@ -202,14 +202,14 @@ def stop():
         pass
 
     _remove_pid()
-    click.echo(click.style("✓ CowAgent stopped.", fg="green"))
+    click.echo(click.style("✓ N3Agent stopped.", fg="green"))
 
 
 @click.command()
 @click.option("--no-logs", is_flag=True, help="Don't tail logs after restarting")
 @click.pass_context
 def restart(ctx, no_logs):
-    """Restart CowAgent."""
+    """Restart N3Agent."""
     ctx.invoke(stop)
     time.sleep(1)
     ctx.invoke(start, no_logs=no_logs)
@@ -409,7 +409,7 @@ def update(ctx):
         lines += [
             "echo Reinstalling n3-agent CLI...",
             f'"{python}" -m pip install -e . -q',
-            "echo Starting CowAgent...",
+            "echo Starting N3Agent...",
             f'"{python}" -m cli.cli start --no-logs',
             "echo.",
             "echo Update complete. You can close this window.",
@@ -461,9 +461,9 @@ def status():
 
     pid = _read_pid()
     if pid:
-        click.echo(click.style(f"● CowAgent is running (PID: {pid})", fg="green"))
+        click.echo(click.style(f"● N3Agent is running (PID: {pid})", fg="green"))
     else:
-        click.echo(click.style("● CowAgent is not running", fg="red"))
+        click.echo(click.style("● N3Agent is not running", fg="red"))
 
     click.echo(_t(f"  版本: v{__version__}", f"  Version: v{__version__}"))
 
@@ -489,7 +489,7 @@ def status():
 @click.option("--follow", "-f", is_flag=True, help="Follow log output")
 @click.option("--lines", "-n", default=50, help="Number of lines to show")
 def logs(follow, lines):
-    """View CowAgent logs."""
+    """View N3Agent logs."""
     log_file = _get_log_file()
     if not os.path.exists(log_file):
         click.echo("No log file found.")
