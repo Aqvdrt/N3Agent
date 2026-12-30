@@ -406,6 +406,27 @@ def check_update():
     click.echo("Run `n3-agent update` to pull the latest code and restart.")
 
 
+def _pip_install_for_update(python: str, args: List[str], cwd: str) -> int:
+    """在外部管理的 Python 环境（PEP 668）中安装依赖，失败时自动带 --break-system-packages 重试。"""
+    cmd = [python, "-m", "pip", "install", *args]
+    rc = subprocess.call(cmd, cwd=cwd)
+    if rc == 0:
+        return 0
+    try:
+        help_out = subprocess.run(
+            [python, "-m", "pip", "install", "--help"],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            timeout=60,
+        ).stdout.decode("utf-8", "replace")
+    except Exception:
+        return rc
+    if "--break-system-packages" in help_out:
+        click.echo("Retrying with --break-system-packages (externally managed Python)...")
+        return subprocess.call(cmd + ["--break-system-packages"], cwd=cwd)
+    return rc
+
+
 @click.command()
 @click.pass_context
 def update(ctx):
@@ -476,15 +497,15 @@ def update(ctx):
         # 3. Install dependencies
         if os.path.exists(req_file):
             click.echo("Installing dependencies...")
-            subprocess.call(
-                [python, "-m", "pip", "install", "-r", "requirements.txt", "-q"],
-                cwd=root,
-            )
+            rc = _pip_install_for_update(python, ["-r", "requirements.txt", "-q"], root)
+            if rc != 0:
+                click.echo("Error: failed to install dependencies.", err=True)
+                sys.exit(1)
         click.echo("Reinstalling n3-agent CLI...")
-        subprocess.call(
-            [python, "-m", "pip", "install", "-e", ".", "-q"],
-            cwd=root,
-        )
+        rc = _pip_install_for_update(python, ["-e", ".", "-q"], root)
+        if rc != 0:
+            click.echo("Error: failed to reinstall n3-agent CLI.", err=True)
+            sys.exit(1)
 
         # 4. Start service
         click.echo("")
