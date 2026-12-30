@@ -13,12 +13,12 @@
     "build": "npm run build:renderer && npm run build:main",
     "build:main": "tsc -p tsconfig.main.json",
     "build:renderer": "vite build",
-    "dist": "npm run build && electron-builder",
-    "dist:mac": "npm run build && electron-builder --mac",
-    "dist:win": "npm run build && electron-builder --win",
+    "dist": "npm run build && electron-builder --publish never",
+    "dist:mac": "npm run build && electron-builder --mac --publish never",
+    "dist:win": "npm run build && electron-builder --win --publish never",
     "flavor:apply": "node scripts/apply-flavor.mjs",
     "flavor:clear": "node scripts/apply-flavor.mjs --clear",
-    "dist:flavor": "node scripts/apply-flavor.mjs $FLAVOR && npm run build && electron-builder && node scripts/apply-flavor.mjs --clear"
+    "dist:flavor": "node scripts/apply-flavor.mjs $FLAVOR && npm run build && electron-builder --publish never && node scripts/apply-flavor.mjs --clear"
   },
   "dependencies": {
     "electron-updater": "^6.8.9",
@@ -55,6 +55,7 @@
       "dist/**/*",
       "resources/**/*"
     ],
+    "publish": [],
     "extraResources": [
       {
         "from": "build/dist/n3agent-backend",
