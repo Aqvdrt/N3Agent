@@ -3,7 +3,7 @@
 import click
 from cli import __version__
 from cli.commands.skill import skill
-from cli.commands.process import start, stop, restart, self_restart, update, status, logs
+from cli.commands.process import start, stop, restart, self_restart, update, check_update, status, logs
 from cli.commands.context import context
 from cli.commands.install import install_browser
 from cli.commands.knowledge import knowledge
@@ -24,6 +24,7 @@ Commands:
   stop     Stop N3Agent.
   restart  Restart N3Agent.
   update   Update N3Agent and restart.
+  check-update  Check whether a newer version is available.
   status   Show N3Agent running status.
   logs     View N3Agent logs.
   pair     Connect another device (app, desktop, browser).
@@ -79,6 +80,7 @@ main.add_command(stop)
 main.add_command(restart)
 main.add_command(self_restart)
 main.add_command(update)
+main.add_command(check_update)
 main.add_command(status)
 main.add_command(logs)
 main.add_command(pair)

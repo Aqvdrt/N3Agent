@@ -120,7 +120,7 @@ def start(foreground, no_logs):
     """Start CowAgent."""
     pid = _read_pid()
     if pid:
-        click.echo(f"CowAgent is already running (PID: {pid}).")
+        click.echo(f"N3Agent is already running (PID: {pid}).")
         return
 
     root = get_project_root()
@@ -337,10 +337,33 @@ def self_restart():
     ))
 
 
+@click.command(name="check-update")
+def check_update():
+    """Check whether a newer N3Agent version or commit is available."""
+    from cli import __version__
+    from cli.update_service import check_for_updates
+
+    try:
+        result = check_for_updates()
+    except Exception as exc:
+        click.echo(f"Error: update check failed: {exc}", err=True)
+        sys.exit(1)
+
+    if result.get("up_to_date"):
+        click.echo(f"n3-agent {__version__} is up to date.")
+        return
+    latest = result.get("latest") or {}
+    label = latest.get("name") or latest.get("tag") or "unknown"
+    click.echo(f"Update available: {__version__} -> {label}")
+    if latest.get("html_url"):
+        click.echo(f"Details: {latest['html_url']}")
+    click.echo("Run `n3-agent update` to pull the latest code and restart.")
+
+
 @click.command()
 @click.pass_context
 def update(ctx):
-    """Update CowAgent and restart."""
+    """Update N3Agent and restart."""
     from cli.update_service import is_managed, manage_url
 
     if is_managed():
@@ -397,7 +420,7 @@ def update(ctx):
             f.write("\n".join(lines) + "\n")
 
         subprocess.Popen(
-            ["cmd.exe", "/c", "start", "CowAgent Update", "/wait", bat],
+            ["cmd.exe", "/c", "start", "N3Agent Update", "/wait", bat],
             cwd=root,
         )
         click.echo(click.style(
@@ -425,7 +448,7 @@ def update(ctx):
 
 @click.command()
 def status():
-    """Show CowAgent running status."""
+    """Show N3Agent running status."""
     from cli import __version__
     from cli.utils import load_config_json, get_cli_language, get_project_root
 

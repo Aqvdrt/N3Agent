@@ -7,7 +7,7 @@
       irm https://raw.githubusercontent.com/Aqvdrt/N3Agent/master/scripts/run.ps1 | iex
     Or from a local clone:
       .\scripts\run.ps1              # install / configure
-      .\scripts\run.ps1 start        # start service  (delegates to cow CLI)
+      .\scripts\run.ps1 start        # start service  (delegates to n3-agent CLI)
       .\scripts\run.ps1 stop|restart|status|logs|config|update|help
 #>
 

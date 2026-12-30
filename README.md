@@ -78,7 +78,7 @@ N3Agent 当前支持源码运行、桌面客户端与移动端。仓库代码与
 
 ### Source Install
 
-**Linux / macOS（一行安装，要求仓库公开可访问）：**
+**Linux / macOS（一行安装）：**
 
 ```bash
 bash <(curl -fsSL https://raw.githubusercontent.com/Aqvdrt/N3Agent/master/run.sh)
@@ -106,6 +106,7 @@ docker compose -f docker/docker-compose.yml up -d --build
 ```bash
 n3-agent start | stop | restart   # 服务控制
 n3-agent status | logs            # 状态与日志
+n3-agent check-update             # 检查是否有新版本/新提交
 n3-agent update                   # 拉取 Aqvdrt/N3Agent 最新代码并重启
 n3-agent skill install <name>     # 安装技能
 n3-agent install-browser          # 安装浏览器自动化

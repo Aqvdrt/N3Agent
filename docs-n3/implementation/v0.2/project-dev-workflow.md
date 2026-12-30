@@ -313,10 +313,10 @@ bash <(curl -fsSL https://raw.githubusercontent.com/Aqvdrt/N3Agent/master/run.sh
 irm https://raw.githubusercontent.com/Aqvdrt/N3Agent/master/scripts/run.ps1 | iex
 ```
 
-- 前提：`Aqvdrt/N3Agent` 仓库公开可访问；脚本内的 clone 地址已经是 `https://github.com/Aqvdrt/N3Agent.git`，不再指向 CowAgent。
+- 仓库已确认公开，raw 链接可直接访问（已验证 `run.sh` 返回 200）；脚本内的 clone 地址是 `https://github.com/Aqvdrt/N3Agent.git`，不再指向 CowAgent。
 - 若服务器/国内网络访问不了 `raw.githubusercontent.com`：把 `run.sh` / `scripts/run.ps1` 上传到自己的 CDN 或静态站点（如 `https://你的域名/n3agent/run.sh`），把一行命令里的 URL 替换即可。若要完全离线/内网分发，也可把仓库地址改成自己的 Git 服务。
 - Windows 下 `scripts/run.ps1` 的 ripgrep 安装优先从 GitHub 官方 release 下载，失败时回退到旧 CDN 镜像（仅二进制兜底，不影响主流程）。
-- `n3-agent update` / Web 控制台更新检查的 GitHub 仓库已改为 `Aqvdrt/N3Agent`（`cli/update_service.py`），会拉取本项目代码而不是 CowAgent。
+- `n3-agent check-update` 检查是否有更新（优先 GitHub Release，无新 Release 时比较当前 HEAD 与 `master` 最新提交），`n3-agent update` 拉取代码并重启；Web 控制台版本行的「检查更新」走同一套逻辑。仓库固定为 `Aqvdrt/N3Agent`，不会拉取 CowAgent。
 
 ### 私有仓库说明
 

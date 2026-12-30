@@ -185,6 +185,7 @@ def test_check_for_updates_uses_github_and_filters(monkeypatch):
 
 
 def test_check_up_to_date(monkeypatch):
+    monkeypatch.setattr("cli.update_service.check_git_upstream", lambda root=None: None)
     monkeypatch.setattr(
         "cli.update_service.fetch_github_releases",
         lambda timeout=20: [
@@ -194,6 +195,26 @@ def test_check_up_to_date(monkeypatch):
     result = check_for_updates("2.1.8")
     assert result["up_to_date"] is True
     assert result["newer_releases"] == []
+
+
+def test_check_falls_back_to_upstream_commit_without_releases(monkeypatch):
+    commit = {
+        "tag": "abc1234",
+        "sha": "abc1234" * 5,
+        "name": "new commit",
+        "body": "",
+        "html_url": "u",
+        "published_at": "",
+        "prerelease": False,
+        "draft": False,
+        "kind": "commit",
+    }
+    monkeypatch.setattr("cli.update_service.fetch_github_releases", lambda timeout=20: [])
+    monkeypatch.setattr("cli.update_service.check_git_upstream", lambda root=None: commit)
+    result = check_for_updates("2.3.2")
+    assert result["up_to_date"] is False
+    assert result["latest"]["tag"] == "abc1234"
+    assert result["newer_releases"] == [commit]
 
 
 def test_failed_pip_resets_git(tmp_path, monkeypatch):

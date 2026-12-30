@@ -25,6 +25,8 @@ logger = logging.getLogger(__name__)
 
 GITHUB_REPO = "Aqvdrt/N3Agent"
 GITHUB_RELEASES_URL = f"https://api.github.com/repos/{GITHUB_REPO}/releases"
+GITHUB_COMMITS_URL = f"https://api.github.com/repos/{GITHUB_REPO}/commits"
+GITHUB_COMPARE_URL = f"https://api.github.com/repos/{GITHUB_REPO}/compare"
 STATUS_RELATIVE = Path("tmp") / "web-update-status.json"
 
 ProgressCb = Callable[[str, str], None]
@@ -179,7 +181,10 @@ def version_payload(root: Optional[str] = None) -> Dict[str, Any]:
 
 
 def _github_headers() -> Dict[str, str]:
-    headers = {"Accept": "application/vnd.github.v3+json"}
+    headers = {
+        "Accept": "application/vnd.github.v3+json",
+        "User-Agent": "n3agent-updater",
+    }
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
     if token:
         headers["Authorization"] = f"Bearer {token}"
@@ -215,8 +220,79 @@ def _release_brief(item: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def check_for_updates(current_version: Optional[str] = None) -> Dict[str, Any]:
-    """Hit GitHub releases. Call only from an explicit user action."""
+def fetch_github_latest_commit(timeout: int = 20) -> Optional[Dict[str, Any]]:
+    """获取默认分支最新一次提交，作为尚无 Release/Tag 时的更新依据。"""
+    import requests
+
+    response = requests.get(
+        GITHUB_COMMITS_URL,
+        params={"per_page": 1},
+        timeout=timeout,
+        headers=_github_headers(),
+    )
+    response.raise_for_status()
+    data = response.json()
+    if not isinstance(data, list) or not data:
+        return None
+    item = data[0]
+    sha = str(item.get("sha") or "").strip()
+    if not sha:
+        return None
+    commit = item.get("commit") or {}
+    message = str(commit.get("message") or "").strip()
+    first_line = message.splitlines()[0] if message else sha[:7]
+    author = commit.get("author") or {}
+    return {
+        "tag": sha[:7],
+        "sha": sha,
+        "name": first_line,
+        "body": message,
+        "html_url": item.get("html_url") or f"https://github.com/{GITHUB_REPO}/commit/{sha}",
+        "published_at": author.get("date") or "",
+        "prerelease": False,
+        "draft": False,
+        "kind": "commit",
+    }
+
+
+def _remote_is_ahead(local_sha: str, remote_sha: str, timeout: int = 20) -> bool:
+    """判断远端提交是否严格领先于本地（本地领先/分叉时不提示更新）。"""
+    import requests
+
+    response = requests.get(
+        f"{GITHUB_COMPARE_URL}/{local_sha}...{remote_sha}",
+        timeout=timeout,
+        headers=_github_headers(),
+    )
+    if response.status_code == 404:
+        # 本地提交尚未推到远端，或历史被改写：不视为可快进更新。
+        return False
+    response.raise_for_status()
+    data = response.json()
+    return str(data.get("status") or "") == "behind"
+
+
+def check_git_upstream(root: Optional[str] = None) -> Optional[Dict[str, Any]]:
+    """源码安装时比较 HEAD 与 GitHub 默认分支，返回落后时的最新提交摘要。"""
+    root = root or get_project_root()
+    if not os.path.isdir(os.path.join(root, ".git")):
+        return None
+    local_sha = git_rev_parse(root)
+    if not local_sha:
+        return None
+    remote = fetch_github_latest_commit()
+    if not remote or remote.get("sha") == local_sha:
+        return None
+    if not _remote_is_ahead(local_sha, remote["sha"]):
+        return None
+    return remote
+
+
+def check_for_updates(current_version: Optional[str] = None, root: Optional[str] = None) -> Dict[str, Any]:
+    """检查 GitHub Release；尚无新 Release 时再比较源码分支是否落后。
+
+    只在用户显式触发检查时调用，版本展示/启动流程不会访问网络。
+    """
     from cli import __version__
 
     if is_managed():
@@ -241,6 +317,11 @@ def check_for_updates(current_version: Optional[str] = None) -> Dict[str, Any]:
         (item for item in releases if compare_versions(item["tag"], current) == 0),
         None,
     )
+    if not newer:
+        # 项目自用 fork 往往没有维护 GitHub Release，因此源码安装下按分支最新提交判断。
+        upstream = check_git_upstream(root)
+        if upstream:
+            newer = [upstream]
     latest = newer[0] if newer else (releases[0] if releases else None)
     return {
         "status": "success",
