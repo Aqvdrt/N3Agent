@@ -7,7 +7,7 @@ import { Field, Dropdown, TextInput, type DropdownOption } from '../pages/settin
 import { resolveModels, providerLabel } from '../pages/settings/modelsHelpers'
 import { isChatConfigured, useOnboardingStore } from '../store/onboardingStore'
 import { BasePresetChips, activeBasePreset, initialApiBase, orderedBasePresets } from './ApiBasePresets'
-import { COWAGENT_PROVIDER_ID, N3AgentSignInCard } from './N3AgentSignIn'
+import { COWAGENT_PROVIDER_ID, N3AgentSignInCard } from './CowAgentSignIn'
 import {
   CODEX_PROVIDER_ID,
   CodexPanel,

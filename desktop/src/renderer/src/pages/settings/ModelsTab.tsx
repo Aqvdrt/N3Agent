@@ -39,7 +39,7 @@ import { normEntries, providerLabel, resolveVoices, CUSTOM_OPTION } from './mode
 import { product } from '@product'
 import { BasePresetChips, ManageKeyLink, activeBasePreset, initialApiBase, orderedBasePresets } from '../../components/ApiBasePresets'
 import { CODEX_PROVIDER_ID, CodexVendorModal } from './CodexLogin'
-import { COWAGENT_PROVIDER_ID, N3AgentSignInCard } from '../../components/N3AgentSignIn'
+import { COWAGENT_PROVIDER_ID, N3AgentSignInCard } from '../../components/CowAgentSignIn'
 import { isChatConfigured } from '../../store/onboardingStore'
 import { forgetTtsState } from '../../lib/speech'
 

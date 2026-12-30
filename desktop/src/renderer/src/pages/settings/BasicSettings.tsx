@@ -11,7 +11,7 @@ import { Card, Field, Dropdown, Toggle, TextInput, SaveRow, MASK_RE } from './pr
 import { PERMISSION_META, PERMISSION_MODE_ORDER, asPermissionMode } from '../../lib/permission'
 import { passwordStrength, type PasswordStrength } from '../../lib/passwordStrength'
 import { CONFIG_FIELD_MAX_STEPS, CONFIG_FIELD_MAX_TOKENS, FOCUS_FIELD_KEY } from '../../lib/configFocus'
-import { COWAGENT_PROVIDER_ID } from '../../components/N3AgentSignIn'
+import { COWAGENT_PROVIDER_ID } from '../../components/CowAgentSignIn'
 
 const PW_STRENGTH_COLOR: Record<PasswordStrength, string> = {
   short: 'text-danger',
