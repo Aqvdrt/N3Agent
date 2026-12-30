@@ -334,6 +334,17 @@ if [ -f "${BASE_DIR}/config-template.json" ] && [ -f "${BASE_DIR}/app.py" ]; the
     fi
 fi
 
+# 避免在数据目录 ~/.n3-agent 里再套一层 N3Agent 项目；统一安装到 ~/N3Agent。
+if [ "$IS_PROJECT_DIR" = false ]; then
+    case "${BASE_DIR}" in
+        "$HOME/.n3-agent"|"$HOME/.n3-agent/"*)
+            echo -e "${YELLOW}⚠️  当前位于数据目录 ${BASE_DIR}，将安装到 ${HOME}/N3Agent。${NC}"
+            cd "$HOME"
+            export BASE_DIR="$HOME"
+            ;;
+    esac
+fi
+
 # Directory holding config.json and the logs; mirrors cli/data_root.py.
 # Code that predates that file (an older checkout or a lagging mirror) only
 # looks in the project directory.
@@ -564,23 +575,120 @@ cleanup_legacy_cowagent() {
     fi
     $_python -m pip uninstall -y cowagent n3agent > /dev/null 2>&1 || true
 
-    local _site
-    _site=$($_python -c "import sysconfig; print(sysconfig.get_paths()['purelib'])" 2>/dev/null || true)
-    if [ -n "$_site" ] && [ -d "$_site" ]; then
-        find "$_site" -maxdepth 1 \( -name '__editable__*cowagent*' -o -name '__editable__*n3agent*' -o -name '*cowagent*.pth' -o -name '*n3agent*.pth' \) -delete 2>/dev/null || true
-        # 旧 CowAgent 以非 editable 方式留下的 cli 包会优先被导入，确认标记后移除
-        if [ -d "$_site/cli" ] && grep -q "CowAgent CLI" "$_site/cli/cli.py" 2>/dev/null; then
-            rm -rf "$_site/cli"
-            echo -e "${YELLOW}⚠️  Removed stale CowAgent cli package from $_site.${NC}"
-        fi
-    fi
+    cleanup_python_shadowing "$_python"
 
     # 等旧进程退出
     sleep 1
 }
 
+# 清理所有 site-packages 中指向旧 CowAgent 的 .pth / egg-link / editable finder / 残留 cli 包。
+cleanup_python_shadowing() {
+    local _python="$1"
+    local _removed
+    _removed=$($_python - "$HOME" <<'PY' 2>/dev/null || true
+import os, shutil, site, sys, sysconfig
+
+home = sys.argv[1]
+legacy_roots = {
+    os.path.realpath(os.path.join(home, 'CowAgent')),
+    os.path.realpath('/root/CowAgent'),
+}
+dirs = set()
+try:
+    dirs.update(site.getsitepackages())
+except Exception:
+    pass
+try:
+    dirs.add(site.getusersitepackages())
+except Exception:
+    pass
+for k in ('purelib', 'platlib'):
+    p = sysconfig.get_paths().get(k)
+    if p:
+        dirs.add(p)
+for p in sys.path:
+    if p and os.path.isdir(p) and ('site-packages' in p or 'dist-packages' in p):
+        dirs.add(p)
+
+def is_legacy(text):
+    low = text.lower()
+    return 'cowagent' in low or any(r.lower() in low for r in legacy_roots)
+
+removed = []
+for d in sorted(dirs):
+    if not d or not os.path.isdir(d):
+        continue
+    try:
+        names = os.listdir(d)
+    except Exception:
+        continue
+    for name in names:
+        path = os.path.join(d, name)
+        low = name.lower()
+        if os.path.isfile(path) and low.endswith('.pth'):
+            try:
+                lines = open(path, encoding='utf-8', errors='ignore').read().splitlines()
+            except Exception:
+                continue
+            kept = []
+            changed = False
+            for line in lines:
+                stripped = line.strip()
+                if stripped and not stripped.startswith('#') and is_legacy(stripped):
+                    changed = True
+                    removed.append(path + ': ' + stripped)
+                    continue
+                kept.append(line)
+            if changed:
+                try:
+                    open(path, 'w', encoding='utf-8').write('\n'.join(kept) + ('\n' if kept else ''))
+                except Exception:
+                    pass
+        elif os.path.isfile(path) and (low.endswith('.egg-link') or low.startswith('__editable__')):
+            try:
+                txt = open(path, encoding='utf-8', errors='ignore').read()
+            except Exception:
+                continue
+            if 'cowagent' in low or is_legacy(txt):
+                try:
+                    os.remove(path)
+                    removed.append(path)
+                except Exception:
+                    pass
+    cli_dir = os.path.join(d, 'cli')
+    cli_file = os.path.join(cli_dir, 'cli.py')
+    if (os.path.isdir(cli_dir) or os.path.islink(cli_dir)) and os.path.isfile(cli_file):
+        try:
+            txt = open(cli_file, encoding='utf-8', errors='ignore').read()
+        except Exception:
+            txt = ''
+        if 'CowAgent CLI' in txt or ('Usage: cow' in txt and 'cow ' in txt):
+            try:
+                if os.path.islink(cli_dir):
+                    os.unlink(cli_dir)
+                else:
+                    shutil.rmtree(cli_dir)
+                removed.append(cli_dir)
+            except Exception:
+                pass
+
+print('\n'.join(removed))
+PY
+)
+    if [ -n "$_removed" ]; then
+        echo -e "${YELLOW}⚠️  Removed stale CowAgent Python paths:${NC}"
+        printf '%s\n' "$_removed" | sed 's/^/   - /'
+    fi
+}
+
 # Install dependencies
 install_dependencies() {
+    # PYTHONPATH 若包含旧 CowAgent 目录，会持续遮蔽新包，先从当前进程环境剔除
+    if [ -n "${PYTHONPATH:-}" ] && printf '%s' "$PYTHONPATH" | grep -q "CowAgent"; then
+        echo -e "${YELLOW}⚠️  PYTHONPATH contains legacy CowAgent path, filtering it: $PYTHONPATH${NC}"
+        echo -e "${YELLOW}   若该变量写在 shell 配置里，请执行: grep -n CowAgent ~/.bashrc ~/.profile /etc/profile /etc/environment${NC}"
+        export PYTHONPATH="$(printf '%s' "$PYTHONPATH" | tr ':' '\n' | grep -v 'CowAgent' | paste -sd: -)"
+    fi
     cleanup_legacy_cowagent
     echo -e "${GREEN}📦 Installing dependencies...${NC}"
     # Pick the pip index by install language, then fall back to the other if the
@@ -671,15 +779,17 @@ install_dependencies() {
         if [ -n "$_cli_root" ] && [ "$_cli_root" != "$BASE_DIR" ]; then
             echo -e "${YELLOW}⚠️  n3-agent still resolves to $_cli_root; cleaning conflicting legacy install...${NC}"
             $PYTHON_CMD -m pip uninstall -y cowagent n3agent > /dev/null 2>&1 || true
-            if [ "$_cli_root" != "$BASE_DIR" ] && [ -f "$_cli_root/cli/cli.py" ] && grep -q "CowAgent CLI" "$_cli_root/cli/cli.py" 2>/dev/null; then
-                rm -rf "$_cli_root/cli"
-            fi
-            $PYTHON_CMD -m pip install -e . --force-reinstall --no-deps $PIP_EXTRA_ARGS $PIP_MIRROR > "$_cli_install_log" 2>&1
+            cleanup_python_shadowing "$PYTHON_CMD"
+            $PYTHON_CMD -m pip install -e . --force-reinstall --no-deps $PIP_EXTRA_ARGS $PIP_MIRROR >> "$_cli_install_log" 2>&1
             _cli_root=$(cd /tmp && $PYTHON_CMD -c "import os, cli; print(os.path.dirname(os.path.dirname(os.path.abspath(cli.__file__))))" 2>/dev/null || true)
         fi
         if [ -n "$_cli_root" ] && [ "$_cli_root" != "$BASE_DIR" ]; then
             echo -e "${RED}❌ n3-agent still imports cli from $_cli_root (expected $BASE_DIR).${NC}"
-            echo -e "${YELLOW}Run: $PYTHON_CMD -m pip uninstall -y cowagent n3agent && $PYTHON_CMD -m pip install -e .${NC}"
+            echo -e "${YELLOW}PYTHONPATH=${PYTHONPATH:-<empty>}${NC}"
+            echo -e "${YELLOW}请检查以下输出，确认旧路径来源（.pth / PYTHONPATH / 其他 site-packages）：${NC}"
+            echo "  cd /tmp && $PYTHON_CMD -c 'import sys; print(*sys.path, sep=chr(10))'"
+            echo "  grep -R '/root/CowAgent' /usr/local/lib/python3*/ /usr/lib/python3*/ /root/.local/lib/python3*/ 2>/dev/null"
+            echo -e "${YELLOW}临时修复: $PYTHON_CMD -m pip uninstall -y cowagent n3agent && cd $BASE_DIR && $PYTHON_CMD -m pip install -e .${NC}"
             [ -f "$_cli_install_log" ] && tail -20 "$_cli_install_log"
             rm -f "$_cli_install_log"
             exit 1
