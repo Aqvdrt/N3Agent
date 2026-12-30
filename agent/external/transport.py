@@ -57,7 +57,7 @@ def effective_mode(spec: ExternalAgentSpec, caller_mode: str = "") -> str:
 
 def protected_paths() -> List[str]:
     """Files no external agent may write outside full-access mode."""
-    paths: List[str] = [os.path.expanduser("~/.cow/.env")]
+    paths: List[str] = [os.path.expanduser("~/.n3-agent/.env")]
     try:
         from config import get_data_root
 
@@ -93,15 +93,15 @@ def _config_value(env_name: str) -> Optional[str]:
 def child_env(spec: ExternalAgentSpec) -> Dict[str, str]:
     """The process environment minus CowAgent's own credentials.
 
-    Keys from ``~/.cow/.env`` and variables holding a credential from the
+    Keys from ``~/.n3-agent/.env`` and variables holding a credential from the
     config are dropped; the agent signs in with its own account. ``env`` in
     the entry adds variables back on purpose; a value written as ``${NAME}``
-    is taken from ``~/.cow/.env``, the environment or the config setting
+    is taken from ``~/.n3-agent/.env``, the environment or the config setting
     mirrored into it, so a key handed over this way is never copied.
     """
     from agent.tools.utils.credentials import _config_secrets, _dotenv_pairs
 
-    dotenv = dict(_dotenv_pairs(os.path.expanduser("~/.cow/.env")))
+    dotenv = dict(_dotenv_pairs(os.path.expanduser("~/.n3-agent/.env")))
     extra: Dict[str, str] = {}
     wanted = dict(spec.env)
     if spec.preset:

@@ -313,7 +313,7 @@ def test_wrap_hides_credentials_and_listed_paths(tmp_path, monkeypatch):
 
 
 def _refusal_box(tmp_path, monkeypatch):
-    cow, project = tmp_path / ".cow", tmp_path / "project"
+    cow, project = tmp_path / ".n3-agent", tmp_path / "project"
     (cow / "device").mkdir(parents=True)
     (cow / ".env").write_text("K=v")
     project.mkdir()
@@ -344,7 +344,7 @@ def test_refusal_of_a_similar_name_is_not_a_hidden_path(tmp_path, monkeypatch):
         "Permission denied",
     ):
         assert not sandbox.mentions_hidden(line, str(project)), line
-    assert not sandbox.mentions_hidden(f"wrote {tmp_path}/.cow/.env", str(project))
+    assert not sandbox.mentions_hidden(f"wrote {tmp_path}/.n3-agent/.env", str(project))
 
 
 def _refused_bash(monkeypatch, cwd, stderr):

@@ -1,6 +1,6 @@
 """Every client signed in to this instance, each holding a token of its own.
 
-A device token is ``cowd.<id>.<secret>``. Only a hash of the secret is kept,
+A device token is ``n3d.<id>.<secret>``. Only a hash of the secret is kept,
 so the file gives away nothing usable, and removing a device stops its token
 at once without signing anyone else out. Both ways in end here: redeeming a
 pairing code and signing in with the password, so the list is the full answer
@@ -31,12 +31,12 @@ from common.log import logger
 from common.utils import constant_time_equals
 from config import conf, get_device_dir
 
-TOKEN_PREFIX = "cowd."
+TOKEN_PREFIX = "n3d."
 MAX_DEVICES = 50
 PLATFORMS = ("ios", "android", "harmony", "web", "desktop", "other")
 VIA = ("pairing", "password")
 # A device with the "sync" scope may only sync assets (``/api/assets/git``),
-# not drive the console: another CowAgent that joined this one's sync.
+# not drive the console: another N3Agent that joined this one's sync.
 SCOPES = ("", "sync")
 # Last use is only for showing; writing it on every request would rewrite the
 # file under each poll.
@@ -172,7 +172,7 @@ def public(device: dict) -> dict:
 def add(name, platform, app_version="", ip="", origin="", via="pairing", scope="",
         instance_id="") -> Tuple[dict, str]:
     """Register a device; returns it and its token, which is never shown again.
-    ``instance_id`` is the id of a CowAgent that signs in, when it says."""
+    ``instance_id`` is the id of a N3Agent that signs in, when it says."""
     secret = secrets.token_urlsafe(32)
     now = int(time.time())
     device = {

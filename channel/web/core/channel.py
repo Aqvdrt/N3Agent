@@ -1707,10 +1707,10 @@ class WebChannel(ChatChannel):
         # wider would expose the phone's agent to whoever shares its network.
         if is_mobile():
             host = "127.0.0.1"
-        # The desktop app passes its chosen port via COW_WEB_PORT so its backend
+        # The desktop app passes its chosen port via N3AGENT_WEB_PORT so its backend
         # never collides with a source-run web console (default 9899). This makes
         # the port a single source of truth owned by the Electron shell.
-        port = int(os.environ.get("COW_WEB_PORT") or conf().get("web_port", 9899))
+        port = int(os.environ.get("N3AGENT_WEB_PORT") or conf().get("web_port", 9899))
 
         self._cleanup_stale_voice_recordings()
 

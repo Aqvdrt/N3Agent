@@ -8,7 +8,7 @@
 let agentCatalog = [];
 let channelInstances = [];
 let rosterRevision = '';
-let defaultAgentId = localStorage.getItem('cow_default_agent') || 'default';
+let defaultAgentId = localStorage.getItem('n3agent_default_agent') || 'default';
 let selectedAdminAgentId = '';
 let selectedCoreRevision = '';
 let installedSkills = [];
@@ -74,7 +74,7 @@ function agentAvatarHTML(agent, size) {
         return `<img class="${cls}" src="/api/agents/${encodeURIComponent(agent.id)}/avatar?v=${encodeURIComponent(v)}" alt="">`;
     }
     // The default (first) Agent falls back to the product logo when it has no
-    // uploaded picture, so the instance's own Agent wears the CowAgent face.
+    // uploaded picture, so the instance's own Agent wears the N3Agent face.
     // Added Agents keep the initial-disc fallback so a team stays distinguishable.
     if (agent && agent.id && agent.id === defaultAgentId) {
         return `<img class="${cls}" src="/assets/logo.jpg" alt="">`;
@@ -128,14 +128,14 @@ function loadAgentCatalog() {
             channelInstances = data.channel_instances || [];
             rosterRevision = data.revision || '';
             defaultAgentId = data.default_agent_id || (agentCatalog[0] && agentCatalog[0].id) || 'default';
-            localStorage.setItem('cow_default_agent', defaultAgentId);
+            localStorage.setItem('n3agent_default_agent', defaultAgentId);
             // The default Agent leads every list it appears in — menus, the grid,
             // the memory picker — so its position never depends on load order.
             agentCatalog.sort((a, b) => (b.id === defaultAgentId) - (a.id === defaultAgentId));
             const enabled = enabledAgents();
             if (!enabled.some(a => a.id === activeAgentId)) {
                 activeAgentId = defaultAgentId;
-                localStorage.setItem('cow_active_agent', activeAgentId);
+                localStorage.setItem('n3agent_active_agent', activeAgentId);
             }
             if (!selectedAdminAgentId || !agentCatalog.some(a => a.id === selectedAdminAgentId)) {
                 selectedAdminAgentId = '';
@@ -715,7 +715,7 @@ function toggleEngineAdvanced(prefix) {
 
 // --- Environment variables: one row per KEY / value ---------------------
 // A value written as ${NAME} is a reference resolved when the program starts
-// (CowAgent's own settings, ~/.cow/.env or the environment); it shows as linked
+// (N3Agent's own settings, ~/.n3-agent/.env or the environment); it shows as linked
 // instead of as text, so a key taken from the settings never reaches the page.
 const ENGINE_ENV_REF = /^\$\{[A-Za-z_][A-Za-z0-9_]*\}$/;
 // The variables last linked from a preset, per form: dropped when another
@@ -786,7 +786,7 @@ function engineEnvNames(preset) {
 }
 
 // When the engine changes, drop what only the previous one reads and link
-// CowAgent's own settings for the new one. Removing a row leaves the program
+// N3Agent's own settings for the new one. Removing a row leaves the program
 // on its own sign-in.
 function switchEngineEnv(prefix, fromId, toId) {
     const from = enginePreset(fromId);
@@ -839,7 +839,7 @@ function enginePresetOptions(catalog, withBuiltin) {
 
 // Fill the engine picker (``${prefix}-engine-preset``) and the settings drawn
 // by engineFormHTML. ``key`` is the Agent id the checks are kept under ('' for
-// an Agent not created yet); a new Agent (``isNew``) is offered CowAgent itself
+// an Agent not created yet); a new Agent (``isNew``) is offered N3Agent itself
 // first, as is an existing one moving to it (``withBuiltin``).
 function initEngineForm(prefix, engine, key, onChange, isNew, withBuiltin) {
     engine = engine || {};
@@ -874,7 +874,7 @@ function initEngineForm(prefix, engine, key, onChange, isNew, withBuiltin) {
     return loadEngineCatalog().then(catalog => {
         fill(catalog);
         showEngineEnvLink(prefix, selected);
-        // A new Agent, or one with no env yet, gets CowAgent's settings linked.
+        // A new Agent, or one with no env yet, gets N3Agent's settings linked.
         if (!engine.env || !Object.keys(engine.env).length) {
             linkDefaultEngineEnv(prefix, selected);
             if (selected !== ENGINE_BUILTIN && selected !== ENGINE_CUSTOM) checkEngine(prefix, key);
@@ -1213,7 +1213,7 @@ function createEngineChoice() {
     return getDropdownValue(document.getElementById('agent-create-engine-preset')) || ENGINE_BUILTIN;
 }
 
-// CowAgent keeps its clone and knowledge options; an external engine swaps
+// N3Agent keeps its clone and knowledge options; an external engine swaps
 // them for its own settings.
 function onCreateEngineChange(value) {
     const builtin = value === ENGINE_BUILTIN;
@@ -1317,7 +1317,7 @@ function createAgentWorkspace() {
     }).catch(err => { status.textContent = err.message; });
 }
 
-// An Agent on an external engine moving to CowAgent drops the engine settings.
+// An Agent on an external engine moving to N3Agent drops the engine settings.
 function onEditEngineChange(value) {
     const builtin = value === ENGINE_BUILTIN;
     document.getElementById('agent-edit-engine-settings')?.classList.toggle('hidden', builtin);
@@ -1492,7 +1492,7 @@ function _performAgentDelete(agentId, _retried) {
         // A conversation owned by the deleted Agent falls back to the default.
         if (activeAgentId === agentId) {
             activeAgentId = defaultAgentId;
-            localStorage.setItem('cow_active_agent', activeAgentId);
+            localStorage.setItem('n3agent_active_agent', activeAgentId);
         }
         // Drop the deleted Agent's remembered session id — its conversations
         // went with the workspace, so the pinned id would only re-pin a ghost.
@@ -1645,7 +1645,7 @@ function saveAgentCoreFile() {
 function startChatWithAgent(agentId) {
     if (!agentId) return;
     activeAgentId = agentId;
-    localStorage.setItem('cow_active_agent', activeAgentId);
+    localStorage.setItem('n3agent_active_agent', activeAgentId);
     newChat(true);
     navigateTo('chat');
     renderComposerIdentity();
@@ -2085,7 +2085,7 @@ function channelBoundAgentId(channelType) {
     return inst ? (inst.agent_id || '') : '';
 }
 
-let memoryAgentId = localStorage.getItem('cow_memory_agent') || '';
+let memoryAgentId = localStorage.getItem('n3agent_memory_agent') || '';
 
 function viewingMemoryAgentId() {
     return memoryAgentId || activeAgentId || defaultAgentId;
@@ -2102,7 +2102,7 @@ function renderMemoryAgentSelect() {
 
 function selectMemoryAgent(agentId) {
     memoryAgentId = agentId;
-    localStorage.setItem('cow_memory_agent', agentId);
+    localStorage.setItem('n3agent_memory_agent', agentId);
     closeMemoryViewer();
     loadMemoryView(1);
 }

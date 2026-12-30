@@ -1,7 +1,7 @@
 """Version history of the user's assets, kept as a git repository.
 
 The repository is bare and lives in ``system/assets/repo.git``: the asset
-files stay where every other part of CowAgent reads and writes them, and a
+files stay where every other part of N3Agent reads and writes them, and a
 snapshot copies whatever changed into a commit. Nothing hooks the writers;
 a stat pass finds edits by the Agent, by the console and by hand alike.
 
@@ -115,7 +115,7 @@ def summarize(paths: Iterable[str]) -> str:
 
 
 class AssetRepo:
-    def __init__(self, root, git_dir, author: bytes = b"CowAgent <local@cowagent>"):
+    def __init__(self, root, git_dir, author: bytes = b"N3Agent <local@cowagent>"):
         self.root = Path(root)
         self.git_dir = Path(git_dir)
         self.author = author

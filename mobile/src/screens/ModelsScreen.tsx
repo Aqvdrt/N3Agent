@@ -190,7 +190,7 @@ export function ModelsScreen({navigation}: Props) {
     const p = byId.get(id);
     return p ? vendorName(p) : id;
   };
-  // The CowAgent model service leads, as on the web console.
+  // The N3Agent model service leads, as on the web console.
   const builtins = providers
     .filter(p => !p.is_custom && p.api_key_field)
     .sort((a, b) => Number(b.id === COWAGENT_PROVIDER_ID) - Number(a.id === COWAGENT_PROVIDER_ID));
@@ -250,7 +250,7 @@ export function ModelsScreen({navigation}: Props) {
     const nextChat = next?.capabilities.chat;
     const nextProvider = next?.providers.find(p => p.id === nextChat?.current_provider);
     const chatOk = !!nextChat?.current_model && !!nextProvider?.configured;
-    // The CowAgent quick setup points chat at itself already.
+    // The N3Agent quick setup points chat at itself already.
     if (chatVendor && !(chatOk && nextChat?.current_provider === chatVendor)) {
       later(() => setPicker('model'));
       return;

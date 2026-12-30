@@ -24,9 +24,9 @@ def install(tmp_path, monkeypatch):
     (data / "config.json").write_text(
         json.dumps({"agent_workspace": str(tmp_path / "configured")}), encoding="utf-8"
     )
-    monkeypatch.setenv("COW_DATA_DIR", str(data))
+    monkeypatch.setenv("N3AGENT_DATA_DIR", str(data))
     monkeypatch.setenv("AGENT_WORKSPACE", str(tmp_path / "from-env"))
-    monkeypatch.delenv("COW_SERVICE_AGENT_WORKSPACE", raising=False)
+    monkeypatch.delenv("N3AGENT_SERVICE_AGENT_WORKSPACE", raising=False)
     monkeypatch.setattr(process, "_read_pid", lambda: None)
     return tmp_path
 
@@ -63,7 +63,7 @@ def test_restore_writes_to_the_environment_workspace(install, has_config):
     assert result.exit_code == 0, result.output
     assert memory.read_text(encoding="utf-8") == "from-env"
     assert (install / "configured" / "MEMORY.md").read_text(encoding="utf-8") == "configured"
-    [rollback] = install.glob("cow-pre-restore-*.zip")
+    [rollback] = install.glob("n3-agent-pre-restore-*.zip")
     assert _archived_memory(rollback) == "newer"
 
 
@@ -75,7 +75,7 @@ def test_skills_and_knowledge_use_the_environment_workspace(install):
 def test_an_agent_script_directory_is_not_the_workspace(install, monkeypatch, service, expected):
     # What Bash passes to a script: its own directory beside the service's value.
     monkeypatch.setenv("AGENT_WORKSPACE", str(install / "project"))
-    monkeypatch.setenv("COW_SERVICE_AGENT_WORKSPACE", str(install / service) if service else "")
+    monkeypatch.setenv("N3AGENT_SERVICE_AGENT_WORKSPACE", str(install / service) if service else "")
     assert cli_utils.get_workspace_dir() == str((install / expected).resolve())
     assert _archived_memory(_backup(install)) == expected
 

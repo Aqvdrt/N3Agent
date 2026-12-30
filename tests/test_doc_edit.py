@@ -756,7 +756,7 @@ def test_desktop_skill_editing_is_addressed_by_name():
     assert "formatSkillFileSize(file.size)" in page
     # The whole list folds away, remembered under the key the web console uses.
     assert "localStorage.setItem(SKILL_FILES_PANEL_KEY" in page
-    assert "const SKILL_FILES_PANEL_KEY = 'cow_skill_files_panel'" in page
+    assert "const SKILL_FILES_PANEL_KEY = 'n3agent_skill_files_panel'" in page
 
     # The reason shown for a read-only skill comes from the server's flag: the
     # workspace copy of a builtin reads back as `custom`, so keying off `source`

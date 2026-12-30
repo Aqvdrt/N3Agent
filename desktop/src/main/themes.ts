@@ -9,7 +9,7 @@ import zlib from 'zlib'
 //   1. Bundled themes — resources/themes/ shipped inside the app package
 //      (read-only). Present only in builds produced from a flavor; absent
 //      in the standard build.
-//   2. User themes — <workspace>/system/themes/ (~/cow by default), which
+//   2. User themes — <workspace>/system/themes/ (~/n3-agent by default), which
 //      users can add to by hand, via the in-app import, or through the
 //      agent. Each theme is its own folder:
 //
@@ -41,16 +41,16 @@ const LOGO_FILES = ['logo.png', 'logo.svg', 'logo.webp', 'logo.jpg', 'logo.jpeg'
 let getDataDir: () => string = () => ''
 
 // The Agent workspace, resolved like the backend does: config.json's
-// agent_workspace, else ~/cow.
+// agent_workspace, else ~/n3-agent.
 function workspaceDir(): string {
-  let workspace = '~/cow'
+  let workspace = '~/n3-agent'
   try {
-    const dataDir = getDataDir() || path.join(os.homedir(), '.cow')
+    const dataDir = getDataDir() || path.join(os.homedir(), '.n3-agent')
     const cfg = JSON.parse(fs.readFileSync(path.join(dataDir, 'config.json'), 'utf8'))
     const value = cfg && cfg.agent_workspace
     if (typeof value === 'string' && value.trim()) workspace = value.trim()
   } catch {
-    // No or unreadable config: the backend falls back to ~/cow as well.
+    // No or unreadable config: the backend falls back to ~/n3-agent as well.
   }
   if (workspace === '~' || /^~[\\/]/.test(workspace)) workspace = path.join(os.homedir(), workspace.slice(1))
   return path.resolve(workspace)

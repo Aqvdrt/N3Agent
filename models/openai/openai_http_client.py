@@ -80,7 +80,7 @@ _ATTRIBUTION_HEADERS_BY_HOST: Dict[str, Dict[str, str]] = {
 }
 
 # Hosts that also receive the client-source tag. Resolved per request rather
-# than baked into the table above, so COW_DESKTOP set after import is honored.
+# than baked into the table above, so N3AGENT_DESKTOP set after import is honored.
 _SOURCE_TAGGED_HOSTS = ("link-ai.tech",)
 
 

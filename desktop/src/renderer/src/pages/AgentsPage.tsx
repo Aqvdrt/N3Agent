@@ -491,7 +491,7 @@ const AgentProfilePane: React.FC<{ agent: AgentProfile; isDefault: boolean; onMu
     if (external) {
       const { draft } = engine
       if (draft.choice === ENGINE_BUILTIN) {
-        // Moving to CowAgent drops the engine for good, so it needs a yes first.
+        // Moving to N3Agent drops the engine for good, so it needs a yes first.
         if (!toBuiltin) {
           setMoveOpen(true)
           return
@@ -959,7 +959,7 @@ const CreateAgentModal: React.FC<{
   const mutate = useAgentStore((s) => s.mutate)
   const engine = useEngineDraft(null, true)
   const external = engine.draft.choice !== ENGINE_BUILTIN
-  // Only CowAgent-run Agents carry memory and skills worth cloning.
+  // Only N3Agent-run Agents carry memory and skills worth cloning.
   const cloneable = agents.filter((a) => !a.engine)
 
   useEffect(() => {

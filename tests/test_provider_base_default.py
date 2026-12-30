@@ -47,7 +47,7 @@ def test_empty_base_in_config_file_is_filled_on_load(tmp_path, monkeypatch):
     (tmp_path / "config.json").write_text(
         json.dumps({"deepseek_api_base": "", "cowagent_api_base": ""}), encoding="utf-8",
     )
-    monkeypatch.setenv("COW_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("N3AGENT_DATA_DIR", str(tmp_path))
     monkeypatch.delenv("DEEPSEEK_API_BASE", raising=False)
     # load_config rebinds the module-level singleton; restore the original after.
     monkeypatch.setattr(config_module, "config", config_module.config)

@@ -132,7 +132,7 @@ export function DrawerMenu({
     setTimeout(() => onNavigate(key), SHEET_DISMISS_MS);
   };
 
-  const versionLabel = version ? `CowAgent v${version}` : 'CowAgent';
+  const versionLabel = version ? `N3Agent v${version}` : 'N3Agent';
 
   if (view === 'sessions') {
     return (

@@ -6,7 +6,7 @@ import {getLang, tr} from '../i18n';
 import type {ProviderEntry} from '../protocol/resources';
 import {radius} from '../theme/palette';
 import {makeStyles, useTheme} from '../theme/theme';
-import type {useCowAgentSignIn} from './CowAgentSignIn';
+import type {useN3AgentSignIn} from './N3AgentSignIn';
 import {Icon} from './Icon';
 import {labelText} from './ModelPicker';
 import {MONO} from './settings';
@@ -25,15 +25,15 @@ function initialSite(provider: ProviderEntry | undefined, presets: Presets): str
   return presets.length ? presets[getLang() === 'zh' ? 0 : presets.length - 1].value : '';
 }
 
-/** The CowAgent model service: pick the account's site, then approve in the browser. */
-export function CowAgentServicePanel({
+/** The N3Agent model service: pick the account's site, then approve in the browser. */
+export function N3AgentServicePanel({
   active,
   login,
   style,
 }: {
   /** Loads the account's sites while set. */
   active: boolean;
-  login: ReturnType<typeof useCowAgentSignIn>;
+  login: ReturnType<typeof useN3AgentSignIn>;
   style?: StyleProp<ViewStyle>;
 }) {
   const t = useTheme();

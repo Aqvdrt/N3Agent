@@ -7,7 +7,7 @@
 #   bash desktop/build/build-backend.sh            # build
 #   PYTHON=python3.11 bash desktop/build/build-backend.sh   # pick interpreter
 #
-# Output: desktop/build/dist/cowagent-backend/  (folder with the executable)
+# Output: desktop/build/dist/n3agent-backend/  (folder with the executable)
 set -euo pipefail
 
 # --- resolve paths --------------------------------------------------------
@@ -65,12 +65,12 @@ pip install -q pyinstaller
 # --- run pyinstaller from repo root so relative datas resolve -------------
 cd "$ROOT"
 echo "==> Running PyInstaller (onedir)"
-pyinstaller "$BUILD_DIR/cowagent-backend.spec" \
+pyinstaller "$BUILD_DIR/n3agent-backend.spec" \
   --noconfirm \
   --distpath "$BUILD_DIR/dist" \
   --workpath "$BUILD_DIR/build-work"
 
 echo ""
-echo "==> Done. Bundle at: $BUILD_DIR/dist/cowagent-backend/"
-du -sh "$BUILD_DIR/dist/cowagent-backend/" 2>/dev/null || true
-echo "==> Smoke test: COW_DESKTOP=1 \"$BUILD_DIR/dist/cowagent-backend/cowagent-backend\""
+echo "==> Done. Bundle at: $BUILD_DIR/dist/n3agent-backend/"
+du -sh "$BUILD_DIR/dist/n3agent-backend/" 2>/dev/null || true
+echo "==> Smoke test: N3AGENT_DESKTOP=1 \"$BUILD_DIR/dist/n3agent-backend/n3agent-backend\""

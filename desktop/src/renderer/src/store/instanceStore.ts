@@ -17,7 +17,7 @@ import {
 } from '../api/instances'
 import { guardDocEditors } from './docEditorStore'
 
-/** `other`: the address answers, but as a different CowAgent device. */
+/** `other`: the address answers, but as a different N3Agent device. */
 export type InstanceStatus = 'online' | 'offline' | 'checking' | 'other'
 
 export type RemoteProblemReason = 'unreachable' | 'auth_lost' | 'wrong_device' | 'not_cowagent' | 'outdated'
@@ -29,8 +29,8 @@ export interface AddInstanceRequest {
   replaceId?: string
 }
 
-const LOCAL_KEY = 'cow_local_device'
-const SWITCHER_KEY = 'cow_device_switcher'
+const LOCAL_KEY = 'n3agent_local_device'
+const SWITCHER_KEY = 'n3agent_device_switcher'
 
 function readLocalName(): string {
   try {
@@ -53,7 +53,7 @@ interface InstanceState {
   /** Empty while this app drives its own backend. */
   activeId: string
   status: Record<string, InstanceStatus>
-  /** The name this computer's CowAgent goes by; empty until it has told us. */
+  /** The name this computer's N3Agent goes by; empty until it has told us. */
   localName: string
   /** Kept on this computer only; never hides while another device is active. */
   switcherHidden: boolean

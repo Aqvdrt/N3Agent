@@ -39,7 +39,7 @@ import { normEntries, providerLabel, resolveVoices, CUSTOM_OPTION } from './mode
 import { product } from '@product'
 import { BasePresetChips, ManageKeyLink, activeBasePreset, initialApiBase, orderedBasePresets } from '../../components/ApiBasePresets'
 import { CODEX_PROVIDER_ID, CodexVendorModal } from './CodexLogin'
-import { COWAGENT_PROVIDER_ID, CowAgentSignInCard } from '../../components/CowAgentSignIn'
+import { COWAGENT_PROVIDER_ID, N3AgentSignInCard } from '../../components/N3AgentSignIn'
 import { isChatConfigured } from '../../store/onboardingStore'
 import { forgetTtsState } from '../../lib/speech'
 
@@ -483,7 +483,7 @@ const VendorModal: React.FC<{
   // custom providers (named or empty placeholder): custom vendors are added via
   // the single "custom vendor" option below, so an empty custom placeholder must
   // not show up here as a second, duplicate custom entry.
-  // The CowAgent model service leads the list, as in the first-run guide.
+  // The N3Agent model service leads the list, as in the first-run guide.
   const builtins = useMemo(
     () =>
       data.providers
@@ -491,7 +491,7 @@ const VendorModal: React.FC<{
         .sort((a, b) => Number(b.id === COWAGENT_PROVIDER_ID) - Number(a.id === COWAGENT_PROVIDER_ID)),
     [data.providers]
   )
-  // Opens on the CowAgent model service while it is not set up; Codex signs in
+  // Opens on the N3Agent model service while it is not set up; Codex signs in
   // with an account rather than a key, so the add flow never opens on it.
   const firstUnconfigured =
     builtins.find((p) => !p.configured && p.id === COWAGENT_PROVIDER_ID) ||
@@ -507,7 +507,7 @@ const VendorModal: React.FC<{
   const [keyVisible, setKeyVisible] = useState(false)
   const [apiBase, setApiBase] = useState('')
   const [saving, setSaving] = useState(false)
-  // CowAgent not set up yet: the browser sign-in comes first, the key fields behind a link.
+  // N3Agent not set up yet: the browser sign-in comes first, the key fields behind a link.
   const [manualKey, setManualKey] = useState(false)
   // Catalog draft for the effective provider. Prefilled from its EFFECTIVE list
   // (presets − removals + overrides) so the user edits the full list; reloaded
@@ -647,7 +647,7 @@ const VendorModal: React.FC<{
       {picker}
       {!showFields && (
         <div className="space-y-3">
-          <CowAgentSignInCard meta={effective} useForChat={signInForChat} onDone={onSignedIn} />
+          <N3AgentSignInCard meta={effective} useForChat={signInForChat} onDone={onSignedIn} />
           <p className="text-center text-xs">
             <button
               onClick={() => setManualKey(true)}

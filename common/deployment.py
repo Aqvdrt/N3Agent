@@ -1,4 +1,4 @@
-"""How this install is deployed, read from COW_DEPLOYMENT.
+"""How this install is deployed, read from N3AGENT_DEPLOYMENT.
 
 - ``source``: a checkout its user runs and updates with git (the default).
 - ``desktop``: the packaged desktop app, which owns the backend's port,
@@ -9,7 +9,7 @@
 - ``docker``: a container its user runs and updates with docker compose.
 - ``managed``: updated by whoever runs it, never by itself.
 
-COW_DESKTOP=1 and COW_DOCKER=1 are the older spellings of desktop and docker
+N3AGENT_DESKTOP=1 and N3AGENT_DOCKER=1 are the older spellings of desktop and docker
 and still count.
 """
 
@@ -19,12 +19,12 @@ DEPLOYMENTS = ("source", "desktop", "mobile", "docker", "managed")
 
 
 def deployment() -> str:
-    value = (os.environ.get("COW_DEPLOYMENT") or "").strip().lower()
+    value = (os.environ.get("N3AGENT_DEPLOYMENT") or "").strip().lower()
     if value in DEPLOYMENTS:
         return value
-    if os.environ.get("COW_DESKTOP") == "1":
+    if os.environ.get("N3AGENT_DESKTOP") == "1":
         return "desktop"
-    if os.environ.get("COW_DOCKER") == "1":
+    if os.environ.get("N3AGENT_DOCKER") == "1":
         return "docker"
     return "source"
 
@@ -48,5 +48,5 @@ def is_managed() -> bool:
 
 
 def manage_url() -> str:
-    url = (os.environ.get("COW_MANAGE_URL") or "").strip()
+    url = (os.environ.get("N3AGENT_MANAGE_URL") or "").strip()
     return url if url.startswith(("https://", "http://")) else ""

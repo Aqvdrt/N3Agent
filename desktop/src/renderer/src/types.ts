@@ -13,7 +13,7 @@ export interface ElectronAPI {
   getBackendStatus: () => Promise<string>
   /** The last backend failure, queryable so it can't be missed by timing. */
   getBackendError: () => Promise<BackendFailure | null>
-  /** Data dir holding config.json and run.log (~/.cow in packaged builds). */
+  /** Data dir holding config.json and run.log (~/.n3-agent in packaged builds). */
   getDataDir: () => Promise<string>
   /** Per-launch secret shared with the spawned backend (desktop-only requests). */
   getDesktopToken?: () => Promise<string>
@@ -343,7 +343,7 @@ export interface ProjectRef {
 
 /** Project picker state for a session (from /api/projects). */
 export interface ProjectState {
-  /** null when the session uses the default workspace (~/cow). */
+  /** null when the session uses the default workspace (~/n3-agent). */
   current: ProjectRef | null
   default_workspace: string
   projects_root?: string
@@ -720,7 +720,7 @@ export interface ProviderMeta {
 export interface ConfigData {
   use_agent: boolean
   title: string
-  /** This CowAgent device: its id and the name other devices show for it. */
+  /** This N3Agent device: its id and the name other devices show for it. */
   device?: { id: string; name: string }
   model: string
   bot_type: string
@@ -939,7 +939,7 @@ export type ModelsAction =
   | { action: 'set_search_credential'; provider?: string; api_key?: string; url?: string; anonymous?: boolean }
   // ChatGPT-subscription (Codex) device sign-in; every call returns the setup snapshot.
   | { action: 'codex_status' | 'codex_login' | 'codex_cancel' | 'codex_refresh' | 'codex_logout' }
-  // CowAgent account sign-in: issues and saves a cowagent provider key; every call returns its state.
+  // N3Agent account sign-in: issues and saves a cowagent provider key; every call returns its state.
   | { action: 'cowagent_login_status' | 'cowagent_login_cancel'; ack?: boolean }
   | {
       action: 'cowagent_login_start'
@@ -1064,7 +1064,7 @@ export interface AgentProfile {
   // "shared" (reads the default Agent's knowledge base) or "own" (private dir).
   knowledge_mode?: 'shared' | 'own'
   // Set when the Agent's turns run on an external program (Claude Code, Codex,
-  // ...) instead of CowAgent itself. Secret-looking env values arrive masked.
+  // ...) instead of N3Agent itself. Secret-looking env values arrive masked.
   engine?: AgentEngine | null
 }
 

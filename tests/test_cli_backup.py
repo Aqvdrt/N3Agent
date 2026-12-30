@@ -165,7 +165,7 @@ def test_directory_read_error_preserves_archive_and_workspace(tmp_path, monkeypa
     notes = workspace / "memory"
     notes.mkdir(parents=True)
     _write_json(data / "config.json", {"agent_workspace": str(workspace)})
-    monkeypatch.setenv("COW_DATA_DIR", str(data))
+    monkeypatch.setenv("N3AGENT_DATA_DIR", str(data))
     monkeypatch.setattr("cli.commands.process._read_pid", lambda: None)
     (notes / "note.md").write_bytes(b"keep this note")
     memory = workspace / "MEMORY.md"
@@ -223,7 +223,7 @@ def test_restore_command_preserves_files_at_explicit_destination(tmp_path, monke
         _write_json(data / "config.json", {"agent_workspace": str(active), "marker": "active"})
         active.mkdir()
         (active / "MEMORY.md").write_bytes(b"active memory")
-    monkeypatch.setenv("COW_DATA_DIR", str(data))
+    monkeypatch.setenv("N3AGENT_DATA_DIR", str(data))
     monkeypatch.setattr("cli.commands.process._read_pid", lambda: None)
 
     source = tmp_path / "source"
@@ -288,7 +288,7 @@ def test_later_target_rollback_failure_precedes_all_workspace_writes(tmp_path, m
             (root / page).write_bytes(data)
     archive = tmp_path / "incoming.zip"
     create_backup_archive(archive, tmp_path / "source-data", source)
-    monkeypatch.setenv("COW_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("N3AGENT_DATA_DIR", str(tmp_path / "data"))
     monkeypatch.setattr("cli.commands.process._read_pid", lambda: None)
     write = zipfile.ZipFile.write
 
@@ -700,7 +700,7 @@ def test_restore_rejects_archive_carrying_user_scoped_workspaces(tmp_path):
 def test_backup_restore_preserves_canonical_agent_lists(tmp_path, monkeypatch, style):
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setenv("USERPROFILE", str(tmp_path))
-    monkeypatch.setenv("COW_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("N3AGENT_DATA_DIR", str(tmp_path / "data"))
     data = tmp_path / "data"
     a = tmp_path / "a"
     b = tmp_path / "b"
@@ -749,7 +749,7 @@ def test_backup_restore_preserves_canonical_agent_lists(tmp_path, monkeypatch, s
 def test_restore_legacy_archive_preserves_canonical_channel_lists(tmp_path, monkeypatch, body):
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setenv("USERPROFILE", str(tmp_path))
-    monkeypatch.setenv("COW_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("N3AGENT_DATA_DIR", str(tmp_path / "data"))
     archive = tmp_path / "legacy.zip"
     with zipfile.ZipFile(archive, "w") as bundle:
         bundle.writestr("manifest.json", json.dumps({"format": "cowagent-backup", "version": 1}))

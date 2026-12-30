@@ -72,7 +72,7 @@ def test_a_turn_records_where_it_came_from(tmp_path, context, expected):
     ("ios", None, {}, "ios"),
     # Apps that predate the field: the paired device, then the headers.
     (None, "android", {}, "android"),
-    (None, None, {"HTTP_X_COW_DESKTOP_TOKEN": "t"}, "desktop"),
+    (None, None, {"HTTP_X_N3AGENT_DESKTOP_TOKEN": "t"}, "desktop"),
     (None, None, {"HTTP_USER_AGENT": DESKTOP_UA}, "desktop"),
     (None, "other", {"HTTP_USER_AGENT": BROWSER_UA}, "web"),
     (None, None, {"HTTP_USER_AGENT": BROWSER_UA}, "web"),

@@ -15,7 +15,7 @@ def home(tmp_path, monkeypatch):
     # ntpath.expanduser reads USERPROFILE, not HOME.
     for name in ("HOME", "USERPROFILE"):
         monkeypatch.setenv(name, str(tmp_path))
-    (tmp_path / ".cow").mkdir()
+    (tmp_path / ".n3-agent").mkdir()
     (tmp_path / "cow").mkdir()
     return tmp_path
 
@@ -23,8 +23,8 @@ def home(tmp_path, monkeypatch):
 @pytest.mark.parametrize("exists", [True, False])
 def test_credential_path_is_denied(home, exists):
     if exists:
-        (home / ".cow" / ".env").write_text("OPENAI_API_KEY=sk-SECRET\n")
-    result = Send({"cwd": str(home / "cow")}).execute({"path": "~/.cow/.env"})
+        (home / ".n3-agent" / ".env").write_text("OPENAI_API_KEY=sk-SECRET\n")
+    result = Send({"cwd": str(home / "cow")}).execute({"path": "~/.n3-agent/.env"})
     assert result.status == "error"
     assert "Access denied" in str(result.result)
 

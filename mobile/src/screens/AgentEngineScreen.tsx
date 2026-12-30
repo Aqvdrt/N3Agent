@@ -22,7 +22,7 @@ import {makeStyles, useTheme} from '../theme/theme';
 
 type Props = StackScreenProps<RootStackParamList, 'AgentEngine'>;
 
-/** The engine settings of an Agent that runs on an external program, or moving it onto CowAgent. */
+/** The engine settings of an Agent that runs on an external program, or moving it onto N3Agent. */
 export function AgentEngineScreen({route, navigation}: Props) {
   const t = useTheme();
   const styles = useStyles();

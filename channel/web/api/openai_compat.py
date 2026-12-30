@@ -1,4 +1,4 @@
-"""OpenAI-compatible HTTP adapter for CowAgent chat completions."""
+"""OpenAI-compatible HTTP adapter for N3Agent chat completions."""
 
 from __future__ import annotations
 
@@ -711,12 +711,12 @@ def _stream_completion(
         closed.set()
         _cancel_agent_request(completion_id, agent_id)
         raise OpenAIAPIError(
-            500, "CowAgent timed out before producing a response.", "timeout"
+            500, "N3Agent timed out before producing a response.", "timeout"
         ) from error
     if first_item is _STREAM_ERROR:
         closed.set()
         raise OpenAIAPIError(
-            500, "CowAgent failed to complete the request.", "internal_error"
+            500, "N3Agent failed to complete the request.", "internal_error"
         )
 
     def frames() -> Iterator[str]:
@@ -739,7 +739,7 @@ def _stream_completion(
                             {},
                             cow_event={
                                 "type": "error",
-                                "message": "CowAgent failed to complete the request.",
+                                "message": "N3Agent failed to complete the request.",
                             },
                         )
                     )
@@ -763,7 +763,7 @@ def _stream_completion(
                             cow_event={
                                 "type": "error",
                                 "message": (
-                                    "CowAgent stopped producing events before the "
+                                    "N3Agent stopped producing events before the "
                                     "stream finished."
                                 ),
                             },
@@ -856,7 +856,7 @@ def _non_stream_completion(
     except Exception as error:
         logger.exception("[OpenAI API] Chat completion failed")
         raise OpenAIAPIError(
-            500, "CowAgent failed to complete the request.", "internal_error"
+            500, "N3Agent failed to complete the request.", "internal_error"
         ) from error
     finally:
         registry.unregister(cancel_key)
@@ -996,7 +996,7 @@ _CORS_HEADERS = {
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Headers": "Authorization, Content-Type",
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-    "Access-Control-Expose-Headers": "X-CowAgent-Warning",
+    "Access-Control-Expose-Headers": "X-N3Agent-Warning",
 }
 
 
@@ -1054,7 +1054,7 @@ class OpenAIChatCompletionsHandler(_OpenAIHandler):
         ignored_tools = _ignored_tools_warning(payload)
         if ignored_tools:
             logger.info(f"[ChatAPI] {ignored_tools}")
-            web.header("X-CowAgent-Warning", ignored_tools)
+            web.header("X-N3Agent-Warning", ignored_tools)
         if isinstance(result, dict):
             web.header("Content-Type", "application/json; charset=utf-8")
             return json.dumps(result, ensure_ascii=False)

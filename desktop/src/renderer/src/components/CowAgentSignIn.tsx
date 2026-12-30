@@ -5,10 +5,10 @@ import apiClient from '../api/client'
 import type { ModelProvider } from '../types'
 import { BasePresetChips, activeBasePreset, initialApiBase, orderedBasePresets } from './ApiBasePresets'
 
-// CowAgent account sign-in (device authorization): the backend shows a code,
+// N3Agent account sign-in (device authorization): the backend shows a code,
 // the user approves it in the browser and the provider key is saved for them.
 
-export interface CowAgentLoginState {
+export interface N3AgentLoginState {
   phase: 'idle' | 'starting' | 'waiting' | 'done' | 'denied' | 'expired' | 'error'
   user_code?: string
   verification_uri_complete?: string
@@ -32,8 +32,8 @@ function openUrl(url?: string) {
   if (url) window.open(url, '_blank', 'noopener,noreferrer')
 }
 
-export function useCowAgentLogin(options: { apiBase?: string; useForChat?: boolean; onDone?: () => void }) {
-  const [state, setState] = useState<CowAgentLoginState>({ phase: 'idle' })
+export function useN3AgentLogin(options: { apiBase?: string; useForChat?: boolean; onDone?: () => void }) {
+  const [state, setState] = useState<N3AgentLoginState>({ phase: 'idle' })
   const [error, setError] = useState('')
   const timer = useRef<ReturnType<typeof setTimeout>>()
   const alive = useRef(true)
@@ -50,7 +50,7 @@ export function useCowAgentLogin(options: { apiBase?: string; useForChat?: boole
       setState({ phase: 'idle' })
       return
     }
-    const next = res as unknown as CowAgentLoginState
+    const next = res as unknown as N3AgentLoginState
     setState(next)
     if (next.phase === 'waiting' && !opened.current) {
       // Opened once per sign-in; the button reopens it if the tab was closed.
@@ -99,7 +99,7 @@ export function useCowAgentLogin(options: { apiBase?: string; useForChat?: boole
         action: 'cowagent_login_start',
         api_base: opts.current.apiBase,
         use_for_chat: !!opts.current.useForChat,
-        name: `CowAgent · ${systemName()}`,
+        name: `N3Agent · ${systemName()}`,
         platform: 'desktop',
       })
       .then(handle)
@@ -118,10 +118,10 @@ export function useCowAgentLogin(options: { apiBase?: string; useForChat?: boole
   return { state, error, busy, start, cancel, reopen: () => openUrl(state.verification_uri_complete) }
 }
 
-export type CowAgentLogin = ReturnType<typeof useCowAgentLogin>
+export type N3AgentLogin = ReturnType<typeof useN3AgentLogin>
 
 // The sign-in button, or the code and a reopen link while the browser step is pending.
-export const CowAgentSignInPanel: React.FC<{ login: CowAgentLogin }> = ({ login }) => {
+export const N3AgentSignInPanel: React.FC<{ login: N3AgentLogin }> = ({ login }) => {
   const { state, error, busy } = login
   const notice =
     state.phase === 'denied' ? t('cowagent_login_denied') : state.phase === 'expired' ? t('cowagent_login_expired') : error
@@ -169,14 +169,14 @@ export const CowAgentSignInPanel: React.FC<{ login: CowAgentLogin }> = ({ login 
 
 // The whole sign-in block with its site switch, shared by the first-run guide
 // and the vendor dialog in settings.
-export const CowAgentSignInCard: React.FC<{
+export const N3AgentSignInCard: React.FC<{
   meta: ModelProvider | undefined
   useForChat: boolean
   onDone: () => void
 }> = ({ meta, useForChat, onDone }) => {
   const presets = orderedBasePresets(meta?.api_base_presets)
   const [site, setSite] = useState(() => initialApiBase(meta))
-  const login = useCowAgentLogin({ apiBase: site || undefined, useForChat, onDone })
+  const login = useN3AgentLogin({ apiBase: site || undefined, useForChat, onDone })
 
   return (
     <div className="space-y-4 rounded-card border border-default p-4">
@@ -188,7 +188,7 @@ export const CowAgentSignInCard: React.FC<{
           <BasePresetChips presets={presets} value={site} onPick={(v) => !login.busy && setSite(v)} />
         </div>
       )}
-      <CowAgentSignInPanel login={login} />
+      <N3AgentSignInPanel login={login} />
     </div>
   )
 }

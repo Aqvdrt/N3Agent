@@ -12,12 +12,12 @@ import { useUIStore } from '../store/uiStore'
 
 type Mode = 'edit' | 'split' | 'preview'
 
-const MODE_KEY = 'cow_md_editor_mode'
+const MODE_KEY = 'n3agent_md_editor_mode'
 const MODES: Mode[] = ['edit', 'split', 'preview']
 // Below this width two panes are too narrow to read; split shows the source.
 const SPLIT_MIN_WIDTH = 760
 // The source pane's share of the width in split mode, set by the divider.
-const SPLIT_KEY = 'cow_md_editor_split'
+const SPLIT_KEY = 'n3agent_md_editor_split'
 const SPLIT_RANGE = [0.2, 0.8] as const
 
 function readMode(): Mode {

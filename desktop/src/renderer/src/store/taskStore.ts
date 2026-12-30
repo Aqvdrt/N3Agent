@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import type { BoardTaskStatus, TaskSummaryEvent } from '../taskTypes'
 
-const ENABLED_KEY = 'cow_task_enabled'
+const ENABLED_KEY = 'n3agent_task_enabled'
 
 // Whether the backend has background tasks; one too old for them answers 404.
 // Cached so a reload draws the board tab and the inbox before the first

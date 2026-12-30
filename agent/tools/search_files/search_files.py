@@ -68,7 +68,7 @@ REGEX_MATCH_TIMEOUT_SECONDS = 1  # caps one regex.search() call in the python ba
 _IS_WIN = sys.platform == "win32"
 
 # Matches read.py's issue #2913 fix: /proc/<pid|self|thread-self>/environ
-# mirrors any secrets loaded into the process environment from ~/.cow/.env.
+# mirrors any secrets loaded into the process environment from ~/.n3-agent/.env.
 _PROC_ENVIRON_RE = re.compile(r"^/proc/(\d+|self|thread-self)/environ$")
 
 # VCS + dependency/build dirs excluded by the non-rg backends (rg uses
@@ -300,8 +300,8 @@ class SearchFiles(BaseTool):
         self.config = config or {}
         self.cwd = self.config.get("cwd", os.getcwd())
         self.timeout = self.config.get("timeout", SEARCH_TIMEOUT_SECONDS)
-        # Resolved once (assumes ~/.cow is stable for this session), not per-check.
-        self._cow_dir = os.path.realpath(expand_path("~/.cow")).replace(os.sep, "/")
+        # Resolved once (assumes ~/.n3-agent is stable for this session), not per-check.
+        self._cow_dir = os.path.realpath(expand_path("~/.n3-agent")).replace(os.sep, "/")
 
     # --------------------------------------------------------- file-name search
     def _find_by_name(self, pattern: str, root: str, ignore_case: bool,
@@ -509,7 +509,7 @@ class SearchFiles(BaseTool):
         return os.path.abspath(os.path.join(self.cwd, path))
 
     def _is_credential_path(self, absolute_path: str) -> bool:
-        """Block ~/.cow (like ls.py) and /proc/*/environ (like read.py #2913)."""
+        """Block ~/.n3-agent (like ls.py) and /proc/*/environ (like read.py #2913)."""
         candidates = set()
         try:
             candidates.add(os.path.normpath(absolute_path).replace(os.sep, "/"))
@@ -695,7 +695,7 @@ class SearchFiles(BaseTool):
             head, sep, body = rest.partition(":")
             if not sep or not head.isdigit():
                 continue
-            # Get-ChildItem walks into ~/.cow when the root contains it.
+            # Get-ChildItem walks into ~/.n3-agent when the root contains it.
             if blocked(path_part):
                 continue
             rel = self._rel(path_part, opts.root)
@@ -787,7 +787,7 @@ class SearchFiles(BaseTool):
         """Both external tools delimit filenames with NUL, never ':' or LF."""
         rows: List[dict] = []
         counts: Dict[str, int] = {}
-        # grep -r walks into ~/.cow when the root contains it; the python
+        # grep -r walks into ~/.n3-agent when the root contains it; the python
         # walker never yields those files, so their rows are dropped here.
         blocked = self._credential_filter()
         offset = 0

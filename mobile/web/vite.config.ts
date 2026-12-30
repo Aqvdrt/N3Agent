@@ -3,7 +3,7 @@ import path from 'node:path';
 import {defineConfig} from 'vite';
 
 // Browser preview for UI debugging only; native builds use Metro.
-const BACKEND = process.env.COW_BACKEND ?? 'http://127.0.0.1:9899';
+const BACKEND = process.env.N3AGENT_BACKEND ?? 'http://127.0.0.1:9899';
 const API_PREFIXES = ['/auth', '/api', '/message', '/cancel', '/stream', '/ws', '/preview', '/upload', '/config', '/v1'];
 const EXTENSIONS = ['.web.tsx', '.web.ts', '.web.js', '.tsx', '.ts', '.mjs', '.js', '.jsx', '.json'];
 // Reanimated and worklets read process.env, which only Metro provides.

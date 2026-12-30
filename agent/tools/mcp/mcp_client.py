@@ -103,7 +103,7 @@ def _oauth_redirect_uri() -> str:
         from config import conf
         base = (conf().get("mcp_oauth_redirect_base") or "").strip().rstrip("/")
         if not base:
-            port = int(os.environ.get("COW_WEB_PORT") or conf().get("web_port", 9899))
+            port = int(os.environ.get("N3AGENT_WEB_PORT") or conf().get("web_port", 9899))
             base = f"http://127.0.0.1:{port}"
     except Exception:
         base = "http://127.0.0.1:9899"
@@ -1003,7 +1003,7 @@ class McpClient:
             f"    {auth_url}"
         )
         # On a machine with a local browser (desktop/dev), open it directly.
-        if is_desktop() or not os.environ.get("COW_HEADLESS"):
+        if is_desktop() or not os.environ.get("N3AGENT_HEADLESS"):
             try:
                 import webbrowser
                 webbrowser.open(auth_url)

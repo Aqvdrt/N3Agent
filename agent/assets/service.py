@@ -3,7 +3,7 @@
 Every install keeps a version history of its assets, so any change can be
 seen and undone. Sync is off until the user turns it on, in one of two ways:
 
-- **Join another CowAgent.** That device becomes the place the others sync
+- **Join another N3Agent.** That device becomes the place the others sync
   with (``hub``): it serves its history to devices holding a sync token,
   which a pairing code is traded for. Only that device consolidates memory
   (the nightly deep dream rewrites MEMORY.md wholesale, and two devices doing
@@ -49,7 +49,7 @@ def _identity():
 
 def _author() -> bytes:
     device_id, name = _identity()
-    name = (name or "CowAgent").replace("<", "").replace(">", "").strip() or "CowAgent"
+    name = (name or "N3Agent").replace("<", "").replace(">", "").strip() or "N3Agent"
     return f"{name} <{device_id}@cowagent>".encode("utf-8")
 
 
@@ -469,7 +469,7 @@ class AssetService:
         self.kick()
 
     def join(self, link: str = "", url: str = "", code: str = "") -> dict:
-        """Join another CowAgent with a pairing code made on it."""
+        """Join another N3Agent with a pairing code made on it."""
         import requests
 
         from agent.assets.sync import SyncError
@@ -502,7 +502,7 @@ class AssetService:
                 # An older version ignores the scope and hands out a token
                 # that drives the console; give it straight back.
                 _sign_out(base, data.get("token") or "")
-                raise SyncError("That device needs a newer CowAgent to sync", "sync_unavailable")
+                raise SyncError("That device needs a newer N3Agent to sync", "sync_unavailable")
             if instance.get("id") and instance.get("id") == device_id:
                 _sign_out(base, data.get("token") or "")
                 raise SyncError("That is this device", "self")

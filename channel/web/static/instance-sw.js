@@ -17,8 +17,8 @@
    target lives in CacheStorage so a restarted worker finds it again. Served
    from the site root so its scope covers every backend path. */
 
-const CONFIG_CACHE = 'cow-instance';
-const CONFIG_KEY = '/__cow_instance__';
+const CONFIG_CACHE = 'n3agent-instance';
+const CONFIG_KEY = '/__n3agent_instance__';
 const BACKEND_PREFIXES = ['/api/', '/auth/', '/.well-known/', '/uploads/', '/preview/', '/share/', '/v1/'];
 const BACKEND_PATHS = new Set(['/message', '/upload', '/poll', '/stream', '/cancel', '/config']);
 // Capability links carry their own credential in the path; opened as a page
@@ -199,7 +199,7 @@ function wrongDevice(found) {
         found: found.found,
         message: 'A different device now answers at this address; the token was not sent.',
     });
-    return new Response(body, { status: 409, headers: { 'Content-Type': 'application/json', 'X-Cow-Device-Problem': 'wrong_device' } });
+    return new Response(body, { status: 409, headers: { 'Content-Type': 'application/json', 'X-N3Agent-Device-Problem': 'wrong_device' } });
 }
 
 function unreachable() {

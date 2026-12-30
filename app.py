@@ -683,7 +683,7 @@ def _migrate_conversations():
 
 def _warn_if_legacy_workspace_data_exists():
     """
-    Warn if the hardcoded ~/cow default holds data that agent_workspace
+    Warn if the hardcoded ~/n3-agent default holds data that agent_workspace
     doesn't - e.g. after changing agent_workspace without moving the old
     directory's contents over. The new workspace would otherwise look
     empty even though old data still exists, with no indication why.
@@ -692,7 +692,7 @@ def _warn_if_legacy_workspace_data_exists():
         from common.state_dir import state_root_str
         from common.utils import expand_path
         workspace_root = state_root_str()
-        legacy_root = expand_path("~/cow")
+        legacy_root = expand_path("~/n3-agent")
         # samefile checks filesystem identity, so case-insensitive filesystems
         # (default on Windows and macOS) are handled correctly - normcase
         # alone isn't enough, since it only folds case on Windows. Falls back

@@ -1,4 +1,4 @@
-/* Settings > Devices. A CowAgent device connects to other devices, and other
+/* Settings > Devices. A N3Agent device connects to other devices, and other
    devices connect to it; the page shows both, around the device the console
    drives:
    - this device: its name, which every client shows, and changing it;

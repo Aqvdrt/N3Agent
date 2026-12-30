@@ -92,7 +92,7 @@ def _read_config(data_root: Path) -> dict:
 
 
 def _workspace_from_config(config: dict) -> Path:
-    return Path(config.get("agent_workspace") or "~/cow").expanduser().resolve()
+    return Path(config.get("agent_workspace") or "~/n3-agent").expanduser().resolve()
 
 
 def _configured_workspaces(config: dict, fallback: Path):
@@ -556,9 +556,9 @@ def restore_backup_archive(
                 target_workspace = _workspace_from_config(current_config)
             else:
                 # Do not trust an archive-controlled absolute destination on a
-                # fresh machine. Portable restores default to ~/cow unless the
+                # fresh machine. Portable restores default to ~/n3-agent unless the
                 # operator supplies --workspace.
-                target_workspace = Path("~/cow").expanduser().resolve()
+                target_workspace = Path("~/n3-agent").expanduser().resolve()
             if restored_config:
                 restored_config["agent_workspace"] = str(target_workspace)
 
@@ -651,7 +651,7 @@ def restore_backup_archive(
     "--output",
     "-o",
     type=click.Path(dir_okay=False, path_type=Path),
-    help="Output .zip path (default: ./cow-backup-<timestamp>.zip).",
+    help="Output .zip path (default: ./n3-agent-backup-<timestamp>.zip).",
 )
 def backup_command(output: Optional[Path]):
     """Back up config, persona, memory, skills, knowledge, and schedules."""
@@ -660,7 +660,7 @@ def backup_command(output: Optional[Path]):
     workspace = _workspace_from_config(config)
     if output is None:
         stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-        output = Path.cwd() / f"cow-backup-{stamp}.zip"
+        output = Path.cwd() / f"n3-agent-backup-{stamp}.zip"
     result = create_backup_archive(output, data_root, workspace)
     click.echo(click.style("✓ Backup created", fg="green"))
     click.echo(f"  Archive: {result['archive']}")
@@ -684,7 +684,7 @@ def restore_command(archive: Path, workspace: Optional[Path], yes: bool):
     pid = _read_pid()
     if pid:
         raise click.ClickException(
-            f"CowAgent is running (PID: {pid}). Run 'cow stop' before restoring."
+            f"CowAgent is running (PID: {pid}). Run 'n3-agent stop' before restoring."
         )
     if not yes:
         click.confirm(
@@ -697,7 +697,7 @@ def restore_command(archive: Path, workspace: Optional[Path], yes: bool):
     current_workspace = _workspace_from_config(current_config)
     archive = archive.resolve()
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
-    rollback = archive.with_name(f"cow-pre-restore-{stamp}.zip")
+    rollback = archive.with_name(f"n3-agent-pre-restore-{stamp}.zip")
     covered_workspace = None
     has_current_data = (data_root / "config.json").is_file() or current_workspace.is_dir()
     if has_current_data:
@@ -718,7 +718,7 @@ def restore_command(archive: Path, workspace: Optional[Path], yes: bool):
                     if path.is_file() and not path.is_symlink() and _is_within(path, target)]
         if existing:
             suffix = f"-{agent_id}" if agent_id else ""
-            output = archive.with_name(f"cow-pre-restore-workspace-{stamp}{suffix}.zip")
+            output = archive.with_name(f"n3-agent-pre-restore-workspace-{stamp}{suffix}.zip")
             create_backup_archive(output, data_root, target, workspace_files=existing)
             click.echo(f"Workspace rollback backup: {output}")
             click.echo(f"  Restore target (--workspace): {target}")

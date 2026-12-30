@@ -3,7 +3,7 @@ import Svg, {Circle, Path} from 'react-native-svg';
 
 const GREEN = '#5FCE72';
 
-/** The CowAgent mark, drawn as a vector so it stays sharp at any size. */
+/** The N3Agent mark, drawn as a vector so it stays sharp at any size. */
 export function Logo({size}: {size: number}) {
   return (
     <Svg width={size} height={size} viewBox="0 0 100 100">

@@ -1,7 +1,7 @@
 # encoding:utf-8
 """browser navigate must not open the credential file through file://.
 
-read/send/vision already refuse ~/.cow/.env; a file:// page would hand the same
+read/send/vision already refuse ~/.n3-agent/.env; a file:// page would hand the same
 bytes back through the auto-snapshot. Other local files stay viewable.
 HOME is redirected so the real credential file is never touched.
 """
@@ -31,7 +31,7 @@ class _StubService:
 def home(tmp_path, monkeypatch):
     for name in ("HOME", "USERPROFILE"):
         monkeypatch.setenv(name, str(tmp_path))
-    cow = tmp_path / ".cow"
+    cow = tmp_path / ".n3-agent"
     cow.mkdir()
     (cow / ".env").write_text(f"OPENAI_API_KEY={_SECRET}\n")
     (tmp_path / "page.html").write_text("<p>hello</p>")
@@ -53,7 +53,7 @@ def _navigate(t, url):
 
 def test_credential_file_is_refused(home, tool):
     t, stub = tool
-    result = _navigate(t, (home / ".cow" / ".env").as_uri())
+    result = _navigate(t, (home / ".n3-agent" / ".env").as_uri())
     assert result.status == "error"
     assert "Access denied" in str(result.result)
     assert stub.navigated == []
@@ -63,11 +63,11 @@ def test_symlink_and_encoded_paths_are_refused(home, tool):
     t, stub = tool
     link = home / "innocent.txt"
     try:
-        os.symlink(home / ".cow" / ".env", link)
+        os.symlink(home / ".n3-agent" / ".env", link)
     except OSError:
         pytest.skip("symlinks are not permitted on this platform")
     assert _navigate(t, link.as_uri()).status == "error"
-    encoded = (home / ".cow").as_uri() + "/%2Eenv"
+    encoded = (home / ".n3-agent").as_uri() + "/%2Eenv"
     assert _navigate(t, encoded).status == "error"
     assert stub.navigated == []
 

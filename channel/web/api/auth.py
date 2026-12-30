@@ -144,7 +144,7 @@ class AuthLogoutHandler:
         web.header('Content-Type', 'application/json; charset=utf-8')
         # Signing out gives the device's token up for good.
         token = _current_device_token()
-        web.setcookie("cow_auth_token", "", expires=-1, path="/")
+        web.setcookie("n3agent_auth_token", "", expires=-1, path="/")
         if devices.verify(token):
             device_id = devices.device_id_of(token)
             devices.remove(device_id)

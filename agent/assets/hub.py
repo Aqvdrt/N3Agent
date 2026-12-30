@@ -1,7 +1,7 @@
 """This device as the place other devices sync with.
 
 Its history is served over git's smart HTTP protocol at ``/api/assets/git``
-to devices holding a sync token, so another CowAgent and plain ``git`` alike
+to devices holding a sync token, so another N3Agent and plain ``git`` alike
 can clone, fetch and push. The repository served is a bare copy of its own,
 ``hub.git``; this device syncs with it like every other device does, which
 keeps one code path for everyone.

@@ -46,10 +46,10 @@ let streamBuffers = {};
 // resuming from there again would only be refused again.
 const expiredResumes = new Map();
 let isComposing = false;
-let appConfig = { use_agent: false, title: 'CowAgent', subtitle: '', providers: {}, api_bases: {} };
+let appConfig = { use_agent: false, title: 'N3Agent', subtitle: '', providers: {}, api_bases: {} };
 
-let activeAgentId = localStorage.getItem('cow_active_agent') || '';
-const SESSION_ID_KEY = 'cow_session_id';
+let activeAgentId = localStorage.getItem('n3agent_active_agent') || '';
+const SESSION_ID_KEY = 'n3agent_session_id';
 
 function activeSessionStorageKey() {
     return activeAgentId && activeAgentId !== defaultAgentId && activeAgentId !== 'default'

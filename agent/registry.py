@@ -221,7 +221,7 @@ class AgentRegistry:
 
     @classmethod
     def from_config(cls, settings: Mapping[str, Any]) -> "AgentRegistry":
-        instance_root = _normalise_workspace(settings.get("agent_workspace") or "~/cow")
+        instance_root = _normalise_workspace(settings.get("agent_workspace") or "~/n3-agent")
 
         raw_agents = settings.get("agents")
         if raw_agents is None or raw_agents == []:

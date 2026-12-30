@@ -127,7 +127,7 @@ export function AgentDetailScreen({route, navigation}: Props) {
 
   const isDefault = agent.id === defaultId;
   const archived = agent.enabled === false;
-  // An external engine brings its own model and memory; CowAgent still hands it the skills picked here.
+  // An external engine brings its own model and memory; N3Agent still hands it the skills picked here.
   const external = !!agent.engine;
   const coreFiles = external ? CORE_FILE_META.filter(f => f.name !== 'MEMORY.md') : CORE_FILE_META;
 

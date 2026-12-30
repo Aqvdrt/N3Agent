@@ -1,4 +1,4 @@
-/* CowAgent model service sign-in: pick a site, approve in the browser, and
+/* N3Agent model service sign-in: pick a site, approve in the browser, and
    the provider key is saved. Shared by the first-run guide on the chat view
    and the vendor dialog on the models page; one sign-in runs at a time.
    Classic script sharing one global scope; see channel/web/README.md. */
@@ -48,9 +48,9 @@ function _csError(key) {
  * opts.useForChat: also make it the chat model once signed in.
  * opts.onDone: called after the key is saved.
  */
-function mountCowAgentSignIn(host, opts) {
+function mountN3AgentSignIn(host, opts) {
     if (_cs && _cs.host === host) return;
-    unmountCowAgentSignIn();
+    unmountN3AgentSignIn();
     const cs = { host, opts, site: _csInitialSite(opts.meta), state: { phase: 'idle' }, notice: '', timer: null, win: null, opened: false };
     _cs = cs;
     _csRender();
@@ -65,7 +65,7 @@ function mountCowAgentSignIn(host, opts) {
 }
 
 // Leaving the panel also cancels a sign-in still waiting. With `host`, only that panel is unmounted.
-function unmountCowAgentSignIn(host) {
+function unmountN3AgentSignIn(host) {
     if (!_cs || (host && _cs.host !== host)) return;
     const busy = _cs.state.phase === 'starting' || _cs.state.phase === 'waiting';
     clearTimeout(_cs.timer);
@@ -147,7 +147,7 @@ function _csAction(cs, action) {
         action: 'cowagent_login_start',
         use_for_chat: !!cs.opts.useForChat,
         api_base: cs.site || undefined,
-        name: 'CowAgent · Web',
+        name: 'N3Agent · Web',
         platform: 'web',
         app_version: (typeof APP_VERSION === 'string' ? APP_VERSION.replace(/^v/, '') : ''),
     }).then(_csOnState, () => _csFailed(cs, 'cowagent_login_network'));

@@ -7,7 +7,7 @@ import { Field, Dropdown, TextInput, type DropdownOption } from '../pages/settin
 import { resolveModels, providerLabel } from '../pages/settings/modelsHelpers'
 import { isChatConfigured, useOnboardingStore } from '../store/onboardingStore'
 import { BasePresetChips, activeBasePreset, initialApiBase, orderedBasePresets } from './ApiBasePresets'
-import { COWAGENT_PROVIDER_ID, CowAgentSignInCard } from './CowAgentSignIn'
+import { COWAGENT_PROVIDER_ID, N3AgentSignInCard } from './N3AgentSignIn'
 import {
   CODEX_PROVIDER_ID,
   CodexPanel,
@@ -22,7 +22,7 @@ interface OnboardingWizardProps {
 }
 
 const TOTAL_STEPS = 2
-const DEFAULT_AGENT_NAME = 'CowAgent'
+const DEFAULT_AGENT_NAME = 'N3Agent'
 const PERSONALITY_KEYS = [
   'onboarding_persona_style_pro',
   'onboarding_persona_style_fun',
@@ -35,7 +35,7 @@ const PROVIDER_KEY_CONSOLE: Record<string, string> = {
   linkai: 'https://link-ai.tech/console/interface',
 }
 
-// First-run guided setup: chat model (the CowAgent model service by default,
+// First-run guided setup: chat model (the N3Agent model service by default,
 // or any provider's key and model), then an optional look at the assistant.
 // The language follows the system and can be switched later, so it isn't
 // asked here. Rendered in place of the chat page, beside the nav rail; reuses
@@ -56,7 +56,7 @@ const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) => {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
 
-  // The CowAgent model service is picked by default and signs in from the form;
+  // The N3Agent model service is picked by default and signs in from the form;
   // a key of its own stays behind a link.
   const [manualKey, setManualKey] = useState(false)
   const cowagentMeta = models?.providers?.find((p) => p.id === COWAGENT_PROVIDER_ID)
@@ -116,13 +116,13 @@ const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) => {
   // Persist the auto-detected language (driven by OS locale) on first show so
   // the backend uses it too.
   useEffect(() => {
-    if (localStorage.getItem('cow_lang')) return
+    if (localStorage.getItem('n3agent_lang')) return
     setLang(lang)
-    apiClient.updateConfig({ cow_lang: lang }).catch(() => {})
+    apiClient.updateConfig({ n3agent_lang: lang }).catch(() => {})
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // The CowAgent model service leads; every other provider follows in the backend's order.
+  // The N3Agent model service leads; every other provider follows in the backend's order.
   const providerOptions: DropdownOption[] = useMemo(() => {
     const ids = (models?.capabilities?.chat?.providers || []).slice()
     ids.sort((a, b) => Number(b === COWAGENT_PROVIDER_ID) - Number(a === COWAGENT_PROVIDER_ID))
@@ -169,7 +169,7 @@ const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) => {
   }
 
   // Step 1 needs a provider, key and model (a key saved before counts); the
-  // CowAgent sign-in moves on by itself. Step 2 is all optional.
+  // N3Agent sign-in moves on by itself. Step 2 is all optional.
   const hasKey = !!apiKey.trim() || !!providerMeta?.configured
   const canNext = step !== 1 || (!!provider && !signIn && (isCodex ? !!codexModels : hasKey) && !!model)
 
@@ -302,7 +302,7 @@ const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) => {
               {signIn && (
                 <div className="space-y-3">
                   {/* Unmounted when switching away, which also cancels a sign-in still waiting. */}
-                  <CowAgentSignInCard meta={cowagentMeta} useForChat onDone={onSignedIn} />
+                  <N3AgentSignInCard meta={cowagentMeta} useForChat onDone={onSignedIn} />
                   <p className="text-center text-xs">
                     <button
                       onClick={() => setManualKey(true)}

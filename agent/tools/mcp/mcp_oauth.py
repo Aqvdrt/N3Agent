@@ -8,7 +8,7 @@ remote MCP servers that guard their endpoint behind OAuth (e.g. Xmind):
      (authorization-server) .well-known documents.
   2. Dynamic Client Registration (RFC 7591) to obtain a client_id.
   3. PKCE (RFC 7636, S256) authorization-code flow.
-  4. Token exchange + refresh, persisted to ~/.cow/mcp_oauth.json.
+  4. Token exchange + refresh, persisted to ~/.n3-agent/mcp_oauth.json.
 
 The actual browser round-trip is completed out-of-band: McpClient generates
 an authorization URL, the user opens it, and the web console callback
@@ -31,14 +31,14 @@ from common.log import logger
 
 
 # ------------------------------------------------------------------
-# Token store: ~/.cow/mcp_oauth.json  {server_name: {...credentials...}}
+# Token store: ~/.n3-agent/mcp_oauth.json  {server_name: {...credentials...}}
 # ------------------------------------------------------------------
 
 _STORE_LOCK = threading.Lock()
 
 
 def _store_path() -> str:
-    base = os.path.expanduser("~/.cow")
+    base = os.path.expanduser("~/.n3-agent")
     try:
         os.makedirs(base, exist_ok=True)
     except OSError:

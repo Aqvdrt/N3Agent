@@ -6,7 +6,7 @@
 // Session Panel
 // =====================================================================
 
-const SESSION_PANEL_KEY = 'cow_session_panel_open';
+const SESSION_PANEL_KEY = 'n3agent_session_panel_open';
 let sessionPanelOpen = localStorage.getItem(SESSION_PANEL_KEY) === '1';
 // Whether the history panel was open before entering the team page, so it can
 // be restored on the way out (the team page force-closes it for room).
@@ -208,7 +208,7 @@ const DEFAULT_SPACE_KEY = '__default__';
 
 // Which project groups are collapsed, persisted per-browser so the choice
 // survives reloads. Keyed by space key (project path or the default sentinel).
-const _COLLAPSED_KEY = 'cow_collapsed_projects';
+const _COLLAPSED_KEY = 'n3agent_collapsed_projects';
 function _loadCollapsed() {
     try { return new Set(JSON.parse(localStorage.getItem(_COLLAPSED_KEY) || '[]')); }
     catch (e) { return new Set(); }
@@ -444,7 +444,7 @@ function renameProject(path, currentName) {
     });
 }
 
-// Delete a project record. Only the CowAgent record is removed; files stay and
+// Delete a project record. Only the N3Agent record is removed; files stay and
 // bound sessions revert to the default workspace.
 function deleteProject(path, name) {
     showConfirmModal(
@@ -584,14 +584,14 @@ function _onSessionListScroll() {
     }
 })();
 
-// Session panel width: remembered under cow_session_panel_width and dragged
+// Session panel width: remembered under n3agent_session_panel_width and dragged
 // by the handle on the panel's right edge. Unlike the workspace panel (which
 // is docked right and grows leftward) this one is docked left, so opts.invert
 // flips the sign and the panel grows as the pointer moves right.
 (function _initSessionResizer() {
     const PANEL_MIN_WIDTH = 220;
     const PANEL_MAX_WIDTH = 600;
-    const PANEL_WIDTH_KEY = 'cow_session_panel_width';
+    const PANEL_WIDTH_KEY = 'n3agent_session_panel_width';
 
     function bind() {
         const panel = document.getElementById('session-panel');
@@ -691,7 +691,7 @@ function _reattachStream(sid) {
 function switchSession(newSessionId, agentId) {
     if (agentId && agentId !== activeAgentId) {
         activeAgentId = agentId;
-        localStorage.setItem('cow_active_agent', activeAgentId);
+        localStorage.setItem('n3agent_active_agent', activeAgentId);
     }
     if (newSessionId === sessionId) {
         if (currentView !== 'chat') navigateTo('chat');

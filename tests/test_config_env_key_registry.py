@@ -32,7 +32,7 @@ import config as config_module
 
 
 def _load_with(tmp_path, monkeypatch, env):
-    monkeypatch.setenv("COW_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("N3AGENT_DATA_DIR", str(tmp_path))
     for name, value in env.items():
         monkeypatch.setenv(name, value)
     previous = config_module.config

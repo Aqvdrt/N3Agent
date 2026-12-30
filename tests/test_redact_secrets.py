@@ -1,5 +1,5 @@
 # encoding:utf-8
-"""Tool output must not hand the model the keys from config.json, ~/.cow/.env
+"""Tool output must not hand the model the keys from config.json, ~/.n3-agent/.env
 or the process environment; everything else in the output stays intact.
 HOME is redirected so the real credential file is never touched.
 """
@@ -21,7 +21,7 @@ _ENV_KEY = "ghp_envcanary0987654321"
 def secrets(tmp_path, monkeypatch):
     for name in ("HOME", "USERPROFILE"):
         monkeypatch.setenv(name, str(tmp_path))
-    cow = tmp_path / ".cow"
+    cow = tmp_path / ".n3-agent"
     cow.mkdir()
     (cow / ".env").write_text(
         f"# comment\nexport BOCHA_API_KEY='{_DOTENV_KEY}'\nWORKSPACE_NAME=my-workspace-dir\n"

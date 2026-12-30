@@ -158,7 +158,7 @@ let taskFilePreviewMeta = null;
 
 // The properties column and a file preview never share the page: a preview
 // hides the column, and closing it brings back whatever the user chose.
-const TASK_SIDE_HIDDEN_KEY = 'cow_task_side_hidden';
+const TASK_SIDE_HIDDEN_KEY = 'n3agent_task_side_hidden';
 
 function applyTaskSide() {
     const page = document.getElementById('task-page');

@@ -1,14 +1,17 @@
 version: '2.0'
 services:
-  chatgpt-on-wechat:
-    image: zhayujie/cowagent
-    container_name: chatgpt-on-wechat
+  n3agent:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.latest
+    image: n3agent:latest
+    container_name: n3agent
     security_opt:
       - seccomp:unconfined
     ports:
       - "9899:9899"
     environment:
-      COW_LANG: 'auto'
+      N3AGENT_LANG: 'auto'
       # Optional IANA timezone (e.g. 'Asia/Shanghai'); Docker users can also set TZ
       TIMEZONE: ''
       # Empty: web console only. Multiple: 'web, weixin, feishu'
@@ -54,9 +57,9 @@ services:
       SELF_EVOLUTION_ENABLED: 'True'
       # Writable data root (config.json, run.log, credentials) — kept separate
       # from the workspace so it survives image upgrades / container recreation.
-      COW_DATA_DIR: '/home/agent/.cow'
+      N3AGENT_DATA_DIR: '/home/agent/.n3-agent'
     volumes:
       # Workspace: skills, memory, knowledge, mcp.json, conversation artifacts
-      - ./cow:/home/agent/cow
+      - ./n3-agent:/home/agent/n3-agent
       # Data root: config.json, run.log, credentials
-      - ./cow-data:/home/agent/.cow
+      - ./n3-agent-data:/home/agent/.n3-agent

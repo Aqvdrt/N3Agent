@@ -334,7 +334,7 @@ export function setHiddenThemes(ids: string[] | undefined): void {
   hiddenBuiltins = (ids ?? []).filter((id) => id !== DEFAULT_THEME_ID)
 }
 
-// Runtime registry: built-ins first, then whatever was loaded from ~/.cow.
+// Runtime registry: built-ins first, then whatever was loaded from ~/.n3-agent.
 let runtimeThemes: Theme[] = BUILTIN_THEMES
 
 // ---- Normalizing loaded themes -----------------------------

@@ -53,7 +53,7 @@ def _read_config(path: str) -> dict:
 def _write_json(path: str, data: dict, mode: int = 0o600) -> None:
     """Replace ``path`` in one step, so a failed write never leaves half a file."""
     path = os.path.realpath(path)
-    fd, tmp = tempfile.mkstemp(prefix=".cow-login.", dir=os.path.dirname(path) or ".")
+    fd, tmp = tempfile.mkstemp(prefix=".n3-agent-login.", dir=os.path.dirname(path) or ".")
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             json.dump(data, f, indent=2, ensure_ascii=False)
@@ -184,5 +184,5 @@ def login(site, lang, key_stdin, output):
         click.echo(t(f"✅ 已登录{f' {name}' if name else ''}，聊天模型已设为 CowAgent（{result['model']}）",
                      f"✅ Signed in{f' as {name}' if name else ''}. Chat now uses CowAgent ({result['model']})"))
     if not output:
-        click.echo(t("如果 CowAgent 正在运行，执行 cow restart 使配置生效",
-                     "If CowAgent is running, run 'cow restart' to apply"))
+        click.echo(t("如果 CowAgent 正在运行，执行 n3-agent restart 使配置生效",
+                     "If CowAgent is running, run 'n3-agent restart' to apply"))

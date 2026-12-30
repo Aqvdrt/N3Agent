@@ -4,7 +4,7 @@ import {tr} from '../i18n';
 import {readJSON, writeJSON} from '../storage/kv';
 
 /**
- * The agent kernel embedded in the app: the same CowAgent backend a server
+ * The agent kernel embedded in the app: the same N3Agent backend a server
  * runs, serving the usual console API on loopback. Builds without it (web
  * preview, HarmonyOS builds made without the Python runtime) only connect to
  * remote servers.

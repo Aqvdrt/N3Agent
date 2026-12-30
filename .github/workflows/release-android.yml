@@ -85,14 +85,14 @@ jobs:
         working-directory: mobile/android
         env:
           KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          COW_RELEASE_STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          COW_RELEASE_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          COW_RELEASE_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          N3AGENT_RELEASE_STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          N3AGENT_RELEASE_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          N3AGENT_RELEASE_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           VER: ${{ github.event.inputs.version }}
         run: |
-          export COW_RELEASE_STORE_FILE="$RUNNER_TEMP/release.jks"
-          printf '%s' "$KEYSTORE" | base64 -d > "$COW_RELEASE_STORE_FILE"
-          trap 'rm -f "$COW_RELEASE_STORE_FILE"' EXIT
+          export N3AGENT_RELEASE_STORE_FILE="$RUNNER_TEMP/release.jks"
+          printf '%s' "$KEYSTORE" | base64 -d > "$N3AGENT_RELEASE_STORE_FILE"
+          trap 'rm -f "$N3AGENT_RELEASE_STORE_FILE"' EXIT
           bash ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a \
             -PcowAppVersion="$VER" -PcowPython="$(command -v python)" -PcowAppControl=true --console=plain
           mkdir -p "$GITHUB_WORKSPACE/android-out"

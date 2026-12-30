@@ -50,7 +50,7 @@ const FALLBACK_VERSION = '2.3.2'
 // language-agnostic.
 const SKILL_HUB_URL = 'https://skills.cowagent.ai/'
 // GitHub issues — where users report bugs / request features.
-const FEEDBACK_URL = 'https://github.com/zhayujie/CowAgent/issues'
+const FEEDBACK_URL = 'https://github.com/Aqvdrt/N3Agent/issues'
 
 const websiteUrl = () => (getLang() === 'zh' ? 'https://cowagent.cn' : 'https://cowagent.ai')
 const docsUrl = () => (getLang() === 'zh' ? 'https://docs.cowagent.ai/zh' : 'https://docs.cowagent.ai')
@@ -378,7 +378,7 @@ const NavRail: React.FC<NavRailProps> = ({ onLangChange }) => {
 const BrandLogo: React.FC = () => (
   <img
     src={brandLogo}
-    alt="CowAgent"
+    alt="N3Agent"
     draggable={false}
     className="flex-shrink-0 w-7 h-7 object-contain"
   />

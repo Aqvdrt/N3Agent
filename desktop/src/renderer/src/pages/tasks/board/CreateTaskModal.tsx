@@ -12,7 +12,7 @@ import ModelPicker, { type TaskModelChoice } from '../shared/ModelPicker'
 import RichSelect from '../shared/RichSelect'
 
 // A new task reports where the last one did, while that chat is still there.
-const TARGET_STORE = 'cow_task_target'
+const TARGET_STORE = 'n3agent_task_target'
 
 const rememberedTarget = (): string => {
   try {

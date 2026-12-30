@@ -228,7 +228,7 @@ function initConfigView(data) {
     const detected = data.use_linkai ? 'linkai'
         : (data.bot_type && configProviders[data.bot_type] ? data.bot_type
             : (configCurrentModel ? detectProvider(configCurrentModel) : ''));
-    // Only providers with credentials are offered, CowAgent first; the saved one stays even without.
+    // Only providers with credentials are offered, N3Agent first; the saved one stays even without.
     // With nothing saved yet, the first of them is preselected.
     const providerIds = Object.keys(configProviders)
         .filter(pid => cfgProviderConfigured(pid) || pid === detected)

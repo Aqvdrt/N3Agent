@@ -16,7 +16,7 @@ type TabKey = 'board' | 'tasks' | 'records'
 
 // The board or the list, whichever was picked last, is where the page opens
 // when nothing names a tab. Records is only passed through, so not remembered.
-const TASKS_TAB_KEY = 'cow_tasks_tab'
+const TASKS_TAB_KEY = 'n3agent_tasks_tab'
 
 const rememberedTab = (): TabKey | '' => {
   try {

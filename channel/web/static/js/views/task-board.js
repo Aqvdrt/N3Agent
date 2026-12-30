@@ -6,7 +6,7 @@
 // Whether the instance has the board; one too old for it answers 404. Cached
 // so a reload can draw the board tab before the first summary arrives;
 // approvals.js keeps it current.
-var taskFeatureEnabled = localStorage.getItem('cow_task_enabled') !== '0';
+var taskFeatureEnabled = localStorage.getItem('n3agent_task_enabled') !== '0';
 
 const BOARD_LANES = [
     { key: 'queued',  statuses: ['queued'],              label: 'board_lane_queued',  dot: 'dot-queued' },
@@ -36,7 +36,7 @@ function setTaskFeatureEnabled(enabled) {
     const changed = enabled !== taskFeatureEnabled;
     taskFeatureEnabled = enabled;
     try {
-        localStorage.setItem('cow_task_enabled', enabled ? '1' : '0');
+        localStorage.setItem('n3agent_task_enabled', enabled ? '1' : '0');
     } catch (_) { /* private mode */ }
     const tab = document.getElementById('tasks-tab-board');
     if (tab) tab.classList.toggle('hidden', !enabled);
@@ -465,7 +465,7 @@ function openBoardTaskModal(prefill) {
 
 // ---- Where a task reports, and where it stops to ask ----------------------------
 
-const BOARD_TARGET_STORE = 'cow_task_target';
+const BOARD_TARGET_STORE = 'n3agent_task_target';
 let boardTargetsCache = null;
 let boardCreateTarget = null;
 let boardCreateCheckpoints = null;

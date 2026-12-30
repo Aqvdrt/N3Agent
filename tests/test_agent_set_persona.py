@@ -19,7 +19,7 @@ def install(tmp_path, monkeypatch):
     data.mkdir()
     config = data / "config.json"
     config.write_text(json.dumps({"agent_workspace": str(root)}), encoding="utf-8")
-    monkeypatch.setenv("COW_DATA_DIR", str(data))
+    monkeypatch.setenv("N3AGENT_DATA_DIR", str(data))
     set_agent_registry(None)
     try:
         service = AgentAdminService(str(config))

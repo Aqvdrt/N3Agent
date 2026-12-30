@@ -11,7 +11,7 @@ import { Card, Field, Dropdown, Toggle, TextInput, SaveRow, MASK_RE } from './pr
 import { PERMISSION_META, PERMISSION_MODE_ORDER, asPermissionMode } from '../../lib/permission'
 import { passwordStrength, type PasswordStrength } from '../../lib/passwordStrength'
 import { CONFIG_FIELD_MAX_STEPS, CONFIG_FIELD_MAX_TOKENS, FOCUS_FIELD_KEY } from '../../lib/configFocus'
-import { COWAGENT_PROVIDER_ID } from '../../components/CowAgentSignIn'
+import { COWAGENT_PROVIDER_ID } from '../../components/N3AgentSignIn'
 
 const PW_STRENGTH_COLOR: Record<PasswordStrength, string> = {
   short: 'text-danger',
@@ -245,7 +245,7 @@ const BasicSettings: React.FC<BasicSettingsProps> = ({
       setPwDirty(false)
 
       const ids = data.providers ? Object.keys(data.providers) : []
-      // With nothing saved yet, start on a provider that has a key, CowAgent first.
+      // With nothing saved yet, start on a provider that has a key, N3Agent first.
       const firstKeyed = [...ids]
         .sort((a, b) => Number(b === COWAGENT_PROVIDER_ID) - Number(a === COWAGENT_PROVIDER_ID))
         .find((id) => hasKey(data, id))
@@ -478,7 +478,7 @@ const BasicSettings: React.FC<BasicSettingsProps> = ({
     setLang(lang)
     onLangChange?.()
     try {
-      await apiClient.updateConfig({ cow_lang: lang })
+      await apiClient.updateConfig({ n3agent_lang: lang })
     } catch {
       /* non-blocking */
     }

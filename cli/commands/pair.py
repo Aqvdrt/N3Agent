@@ -1,4 +1,4 @@
-"""cow pair - Let another device connect to this one, from the terminal.
+"""n3-agent pair - Let another device connect to this one, from the terminal.
 
 For servers without a screen: prints a one-time code, a link and a QR code
 that the app, the desktop client or another web console redeems, the same as
@@ -50,7 +50,7 @@ def _read_runtime() -> Optional[dict]:
 def _call(info: dict, method: str, path: str, body: Optional[dict] = None) -> dict:
     data = json.dumps(body).encode("utf-8") if body is not None else None
     req = urllib.request.Request(info["url"].rstrip("/") + path, data=data, method=method)
-    req.add_header("X-Cow-Local-Key", info["key"])
+    req.add_header("X-N3Agent-Local-Key", info["key"])
     if data is not None:
         req.add_header("Content-Type", "application/json")
     context = None
@@ -117,8 +117,8 @@ def pair(url, no_wait):
     info = _read_runtime()
     if info is None:
         click.echo(click.style(_t(
-            "CowAgent 没有在运行，或未启用网页控制台。先用 cow start 启动。",
-            "CowAgent isn't running, or its web console is off. Start it with `cow start`."), fg="red"))
+            "CowAgent 没有在运行，或未启用网页控制台。先用 n3-agent start 启动。",
+            "CowAgent isn't running, or its web console is off. Start it with `n3-agent start`."), fg="red"))
         sys.exit(1)
 
     try:
@@ -132,9 +132,9 @@ def pair(url, no_wait):
         if res.get("reason") == "local_only":
             click.echo(click.style(_t(
                 "这个实例只监听 127.0.0.1，其他设备连不上。\n"
-                "在 config.json 中设置 web_password（设置后默认监听所有网卡），然后执行 cow restart。",
+                "在 config.json 中设置 web_password（设置后默认监听所有网卡），然后执行 n3-agent restart。",
                 "This instance only listens on 127.0.0.1, so no other device can reach it.\n"
-                "Set web_password in config.json (it then listens on all interfaces) and run `cow restart`."),
+                "Set web_password in config.json (it then listens on all interfaces) and run `n3-agent restart`."),
                 fg="yellow"))
         else:
             click.echo(click.style(res.get("message") or _t("创建配对码失败", "Couldn't create a pairing code"),
@@ -194,8 +194,8 @@ def pair(url, no_wait):
                               "  Review or remove it under Settings > Devices."))
                 return
             if state.get("state") == "expired":
-                click.echo(click.style(_t("配对码已过期，重新执行 cow pair 获取新的。",
-                                          "The code expired. Run `cow pair` again for a new one."), fg="yellow"))
+                click.echo(click.style(_t("配对码已过期，重新执行 n3-agent pair 获取新的。",
+                                          "The code expired. Run `n3-agent pair` again for a new one."), fg="yellow"))
                 sys.exit(1)
     except KeyboardInterrupt:
         click.echo("")

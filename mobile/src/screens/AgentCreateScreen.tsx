@@ -48,7 +48,7 @@ export function AgentCreateScreen({navigation}: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [leaving, setLeaving] = useState<(() => void) | null>(null);
-  // Only CowAgent-run Agents carry memory and skills worth cloning.
+  // Only N3Agent-run Agents carry memory and skills worth cloning.
   const cloneable = roster.filter(a => !a.engine);
   const cloneSource = cloneable.find(a => a.id === cloneFrom);
   const dirty = !!(name.trim() || description.trim() || cloneFrom || avatar);

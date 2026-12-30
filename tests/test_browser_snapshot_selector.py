@@ -9,9 +9,9 @@ from agent.tools.browser.browser_service import BrowserService
 def page():
     playwright = pytest.importorskip('playwright.sync_api')
     chrome = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
-    executable = os.environ.get('COW_TEST_BROWSER_EXECUTABLE', chrome)
+    executable = os.environ.get('N3AGENT_TEST_BROWSER_EXECUTABLE', chrome)
     if not Path(executable).is_file():
-        pytest.skip('Set COW_TEST_BROWSER_EXECUTABLE to an installed browser')
+        pytest.skip('Set N3AGENT_TEST_BROWSER_EXECUTABLE to an installed browser')
     with tempfile.TemporaryDirectory(prefix='cow-snapshot-test-') as profile:
         with playwright.sync_playwright() as driver:
             context = driver.chromium.launch_persistent_context(profile, executable_path=executable, headless=True, args=['--disable-background-networking', '--disable-component-update'])

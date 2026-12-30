@@ -1,6 +1,6 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
 import {Linking, Platform} from 'react-native';
-import {cowagentLogin, type CowAgentLoginState} from '../api/cowApi';
+import {cowagentLogin, type N3AgentLoginState} from '../api/cowApi';
 import {ApiError} from '../api/http';
 import {tr, type MessageKey} from '../i18n';
 import {openWebPage} from '../navigation/openWeb';
@@ -27,7 +27,7 @@ const message = (key?: string) => tr(MESSAGES[key || ''] || 'connect_signin_fail
 const onApprovalPage = () => navigationRef.isReady() && navigationRef.getCurrentRoute()?.name === 'WebPage';
 
 /**
- * CowAgent account sign-in on the connected server: it hands out a code, the
+ * N3Agent account sign-in on the connected server: it hands out a code, the
  * user approves it in the browser, and the server saves the key and points
  * chat at it. Polls while the browser step is pending.
  *
@@ -36,11 +36,11 @@ const onApprovalPage = () => navigationRef.isReady() && navigationRef.getCurrent
  * to close it first. The sign-in state is the server's, shared by every client:
  * with `enabled` off it is only followed once started here.
  */
-export function useCowAgentSignIn(
+export function useN3AgentSignIn(
   onDone?: () => void,
   {inApp = false, enabled = true, dismiss}: {inApp?: boolean; enabled?: boolean; dismiss?: () => void} = {},
 ) {
-  const [state, setState] = useState<CowAgentLoginState>({phase: 'idle'});
+  const [state, setState] = useState<N3AgentLoginState>({phase: 'idle'});
   const [error, setError] = useState('');
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const alive = useRef(true);
@@ -67,7 +67,7 @@ export function useCowAgentSignIn(
     [inApp],
   );
 
-  const handle = useCallback((next: CowAgentLoginState) => {
+  const handle = useCallback((next: N3AgentLoginState) => {
     if (!alive.current) {
       return;
     }
@@ -128,7 +128,7 @@ export function useCowAgentSignIn(
     cowagentLogin('start', {
       ...(apiBase ? {api_base: apiBase} : {}),
       use_for_chat: true,
-      name: `CowAgent · ${system}`,
+      name: `N3Agent · ${system}`,
       platform: Platform.OS,
       app_version: appVersion,
     }).then(handle, fail);

@@ -6,12 +6,12 @@
    to apply or leaves text unreadable falls back to the default theme.
    Classic script sharing one global scope; see channel/web/README.md. */
 
-const COLOR_THEME_KEY = 'cow_theme_id';
+const COLOR_THEME_KEY = 'n3agent_theme_id';
 // Last applied variables per appearance, replayed in <head> before first paint.
-const COLOR_THEME_CACHE_KEY = 'cow_theme_cache';
+const COLOR_THEME_CACHE_KEY = 'n3agent_theme_cache';
 const DEFAULT_COLOR_THEME = 'default';
 // Shown until /api/themes reports the real folder.
-const COLOR_THEMES_DIR_HINT = '~/cow/system/themes';
+const COLOR_THEMES_DIR_HINT = '~/n3-agent/system/themes';
 
 const _CT_COLOR_KEYS = [
     'accent', 'accentHover', 'accentActive', 'accentSoft', 'accentContrast',

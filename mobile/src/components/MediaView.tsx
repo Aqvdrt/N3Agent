@@ -8,7 +8,7 @@ import {useTheme} from '../theme/theme';
 export type MediaKind = 'pdf' | 'video' | 'audio';
 
 // The same files on both CDNs; the second is the one reachable from mainland China.
-// Pinned by hash, since the page runs as the CowAgent server's origin.
+// Pinned by hash, since the page runs as the N3Agent server's origin.
 const PDFJS_BASES = [
   'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/legacy/build',
   'https://registry.npmmirror.com/pdfjs-dist/3.11.174/files/legacy/build',

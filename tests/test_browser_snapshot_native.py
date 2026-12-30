@@ -2,8 +2,8 @@
 scroll behave on awkward pages: shadow DOM, iframes, lazy images, read-only
 fields, overlays and inner scroll containers.
 
-Run with COW_BROWSER_NATIVE_TEST=1 and an installed system Chrome/Edge plus
-Playwright (or COW_TEST_BROWSER_ENGINE=chromium for a downloaded Chromium).
+Run with N3AGENT_BROWSER_NATIVE_TEST=1 and an installed system Chrome/Edge plus
+Playwright (or N3AGENT_TEST_BROWSER_ENGINE=chromium for a downloaded Chromium).
 """
 
 import os
@@ -12,7 +12,7 @@ import time
 
 import pytest
 
-pytestmark = pytest.mark.skipif(os.environ.get("COW_BROWSER_NATIVE_TEST") != "1", reason="opt-in installed browser test")
+pytestmark = pytest.mark.skipif(os.environ.get("N3AGENT_BROWSER_NATIVE_TEST") != "1", reason="opt-in installed browser test")
 
 
 @pytest.fixture
@@ -22,7 +22,7 @@ def tool(tmp_path, monkeypatch):
     from agent.tools.browser.browser_env import detect_system_chrome
     from agent.tools.browser.browser_tool import BrowserTool
 
-    engine = os.environ.get("COW_TEST_BROWSER_ENGINE", "system-chrome")
+    engine = os.environ.get("N3AGENT_TEST_BROWSER_ENGINE", "system-chrome")
     if engine == "system-chrome" and detect_system_chrome() is None:
         pytest.skip("no installed system Chrome/Edge")
     monkeypatch.setattr(browser_settings, "live_config", lambda: {})

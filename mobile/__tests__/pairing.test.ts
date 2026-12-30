@@ -75,7 +75,7 @@ it('pairs at the first address that answers and switches to it with the device t
     'http://10.0.0.5:9899/.well-known/cowagent': () => 'offline',
     'http://192.168.1.20:9899/.well-known/cowagent': discovery,
     'http://192.168.1.20:9899/auth/pair': () => ({
-      body: {status: 'success', token: 'cowd.d_1.secret', instance: {id: 'dev_mac', name: 'MacBook'}},
+      body: {status: 'success', token: 'n3d.d_1.secret', instance: {id: 'dev_mac', name: 'MacBook'}},
     }),
   });
 
@@ -84,8 +84,8 @@ it('pairs at the first address that answers and switches to it with the device t
   const {servers, activeId, authed} = useServerStore.getState();
   expect({activeId, authed}).toEqual({activeId: 'http://192.168.1.20:9899', authed: true});
   expect(servers[0]).toMatchObject({name: 'MacBook', baseUrl: 'http://192.168.1.20:9899', instanceId: 'dev_mac'});
-  expect(http.getToken()).toBe('cowd.d_1.secret');
-  expect(await secureStore.get('token:http://192.168.1.20:9899')).toBe('cowd.d_1.secret');
+  expect(http.getToken()).toBe('n3d.d_1.secret');
+  expect(await secureStore.get('token:http://192.168.1.20:9899')).toBe('n3d.d_1.secret');
   const pair = calls.find(c => c.url.endsWith('/auth/pair'))!;
   expect(JSON.parse(String(pair.init.body))).toMatchObject({code: 'ABCD-EFGH', device: {platform: 'ios'}});
   expect((pair.init.headers as Record<string, string>).Authorization).toBeUndefined();
@@ -168,7 +168,7 @@ describe('a token goes only to the device that issued it', () => {
   const answer = (id: string) => () => ({body: {type: 'instance', protocol: 1, id}});
 
   beforeEach(async () => {
-    await secureStore.set(`token:${office.id}`, 'cowd.d_9.office');
+    await secureStore.set(`token:${office.id}`, 'n3d.d_9.office');
     useServerStore.setState({servers: [home, office]});
   });
 
@@ -181,7 +181,7 @@ describe('a token goes only to the device that issued it', () => {
     await http.request('/api/ping');
 
     const ping = calls.find(c => c.url.endsWith('/api/ping'))!;
-    expect((ping.init.headers as Record<string, string>).Authorization).toBe('Bearer cowd.d_9.office');
+    expect((ping.init.headers as Record<string, string>).Authorization).toBe('Bearer n3d.d_9.office');
     expect((calls.find(c => c.url.endsWith('/.well-known/cowagent'))!.init.headers as Record<string, string>).Authorization).toBeUndefined();
   });
 
@@ -194,10 +194,10 @@ describe('a token goes only to the device that issued it', () => {
     await useServerStore.getState().switchTo(office.id);
     await http.request('/api/ping').catch(() => undefined);
 
-    expect(calls.some(c => JSON.stringify(c.init.headers ?? {}).includes('cowd.d_9.office'))).toBe(false);
+    expect(calls.some(c => JSON.stringify(c.init.headers ?? {}).includes('n3d.d_9.office'))).toBe(false);
     expect(useServerStore.getState()).toMatchObject({authed: true, activeId: office.id});
     expect(useServerStore.getState().problem).toContain('Office');
-    expect(await secureStore.get(`token:${office.id}`)).toBe('cowd.d_9.office');
+    expect(await secureStore.get(`token:${office.id}`)).toBe('n3d.d_9.office');
 
     id = 'dev_office';
     await expect(http.request('/api/ping')).resolves.toMatchObject({status: 'success'});
@@ -226,19 +226,19 @@ describe('a token goes only to the device that issued it', () => {
 });
 
 it('revokes a device token on sign out', async () => {
-  http.setToken('cowd.d_1.secret');
+  http.setToken('n3d.d_1.secret');
   const calls = mockFetch({'https://home.example/auth/logout': () => ({body: {status: 'success'}})});
 
   await useServerStore.getState().logout();
   await new Promise(r => setTimeout(r, 0));
 
   const logout = calls.find(c => c.url === 'https://home.example/auth/logout');
-  expect((logout?.init.headers as Record<string, string>).Authorization).toBe('Bearer cowd.d_1.secret');
+  expect((logout?.init.headers as Record<string, string>).Authorization).toBe('Bearer n3d.d_1.secret');
   expect(await secureStore.get(`token:${home.id}`)).toBeNull();
 });
 
 it('keeps a device token when the password changes', async () => {
-  http.setToken('cowd.d_1.secret');
+  http.setToken('n3d.d_1.secret');
   await useServerStore.getState().relogin('new-password', 'session-token');
-  expect(http.getToken()).toBe('cowd.d_1.secret');
+  expect(http.getToken()).toBe('n3d.d_1.secret');
 });

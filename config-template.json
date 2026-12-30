@@ -1,5 +1,5 @@
 {
-  "cow_lang": "auto",
+  "n3agent_lang": "auto",
   "timezone": "",
   "channel_type": "web",
   "model": "deepseek-flash",

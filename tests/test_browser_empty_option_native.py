@@ -3,7 +3,7 @@ import os
 import re
 import pytest
 
-pytestmark = pytest.mark.skipif(os.environ.get('COW_BROWSER_NATIVE_TEST') != '1', reason='opt-in installed browser test')
+pytestmark = pytest.mark.skipif(os.environ.get('N3AGENT_BROWSER_NATIVE_TEST') != '1', reason='opt-in installed browser test')
 
 @pytest.fixture(scope='module')
 def owned_browser(tmp_path_factory):

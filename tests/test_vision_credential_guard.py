@@ -1,7 +1,7 @@
 # encoding:utf-8
 """The vision tool must apply the shared credential-path guard.
 
-read/edit/write/send/memory_get all refuse ~/.cow/.env and symlinks to it.
+read/edit/write/send/memory_get all refuse ~/.n3-agent/.env and symlinks to it.
 Vision sends the file bytes to an external API, so it needs the same guard.
 
 HOME is redirected to a temp dir so the real credential file is never read.
@@ -39,8 +39,8 @@ class _TempHomeCase(unittest.TestCase):
         for name in self._HOME_VARS:
             os.environ[name] = self.tmp
 
-        os.makedirs(os.path.join(self.tmp, ".cow"))
-        with open(os.path.join(self.tmp, ".cow", ".env"), "w", encoding="utf-8") as f:
+        os.makedirs(os.path.join(self.tmp, ".n3-agent"))
+        with open(os.path.join(self.tmp, ".n3-agent", ".env"), "w", encoding="utf-8") as f:
             f.write(f"OPENAI_API_KEY={_SECRET}\n")
 
         self.workspace = os.path.join(self.tmp, "cow")
@@ -63,14 +63,14 @@ class _TempHomeCase(unittest.TestCase):
 class TestVisionCredentialGuard(_TempHomeCase):
 
     def test_direct_credential_path_is_denied(self):
-        result = self._run(os.path.join(self.tmp, ".cow", ".env"))
+        result = self._run(os.path.join(self.tmp, ".n3-agent", ".env"))
         self.assertEqual(result.status, "error")
         self.assertIn(_DENIED, str(result.result))
 
     def test_workspace_symlink_to_credentials_is_denied(self):
         link = os.path.join(self.workspace, "shot.png")
         try:
-            os.symlink(os.path.join(self.tmp, ".cow", ".env"), link)
+            os.symlink(os.path.join(self.tmp, ".n3-agent", ".env"), link)
         except OSError:
             self.skipTest("symlinks are not permitted on this platform")
         result = self._run("shot.png")

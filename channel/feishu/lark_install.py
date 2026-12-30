@@ -64,9 +64,9 @@ VENDOR_URLS = (
 
 DOWNLOAD_TIMEOUT = 120
 
-# Per-user, writable, persistent location. Mirrors the browser tool's ~/.cow
+# Per-user, writable, persistent location. Mirrors the browser tool's ~/.n3-agent
 # layout so everything CowAgent owns lives under one roof.
-_VENDOR_SUBDIR = os.path.join(".cow", "feishu_vendor")
+_VENDOR_SUBDIR = os.path.join(".n3-agent", "feishu_vendor")
 
 _precompile_lock = threading.Lock()
 
@@ -85,13 +85,13 @@ def vendor_dir() -> str:
     Versioned so a newer bundle never has to overwrite a directory that a
     running process may still be importing from.
     """
-    base = os.environ.get("COW_DATA_DIR") or os.path.expanduser("~")
+    base = os.environ.get("N3AGENT_DATA_DIR") or os.path.expanduser("~")
     return os.path.join(base, _VENDOR_SUBDIR, VENDOR_VERSION)
 
 
 def vendor_urls() -> list:
     """Candidate download URLs, most preferred first."""
-    override = os.environ.get("COW_FEISHU_VENDOR_URL")
+    override = os.environ.get("N3AGENT_FEISHU_VENDOR_URL")
     if override:
         return [override]
     return [url.format(version=VENDOR_VERSION) for url in VENDOR_URLS]

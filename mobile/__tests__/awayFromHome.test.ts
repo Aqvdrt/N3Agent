@@ -17,7 +17,7 @@ jest.mock('../src/kernel/localKernel', () => ({
 }));
 
 const LOCAL_URL = 'http://127.0.0.1:4000';
-const TOKEN = 'cowd.d_1.secret';
+const TOKEN = 'n3d.d_1.secret';
 const home: ServerProfile = {
   id: 'http://192.168.1.20:9899',
   name: 'Home PC',

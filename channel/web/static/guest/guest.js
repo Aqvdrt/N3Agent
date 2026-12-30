@@ -76,7 +76,7 @@ function gt(key) {
 
 const guestShare = location.pathname.split('/')[2] || '';
 const guestBase = '/share/' + guestShare + '/api';
-const guestTokenKey = 'cow_guest_' + guestShare;
+const guestTokenKey = 'n3agent_guest_' + guestShare;
 const guestSidKey = guestTokenKey + '_sid';
 let guestToken = localStorage.getItem(guestTokenKey) || '';
 let guestSessionId = localStorage.getItem(guestSidKey) || '';
@@ -926,7 +926,7 @@ function toggleSessionPanel(open) {
     sessionPanelOpen = open === undefined ? !sessionPanelOpen : !!open;
     document.getElementById('session-panel').classList.toggle('hidden', !sessionPanelOpen);
     document.getElementById('session-panel-overlay').classList.toggle('hidden', !sessionPanelOpen);
-    if (!isMobileView()) localStorage.setItem('cow_guest_panel', sessionPanelOpen ? '1' : '0');
+    if (!isMobileView()) localStorage.setItem('n3agent_guest_panel', sessionPanelOpen ? '1' : '0');
 }
 
 function closePanelOnMobile() {
@@ -1348,7 +1348,7 @@ resetComposerHeight();
 // Framed by embed.js: the launcher may be hidden behind a full-screen panel
 // on phones, so the page offers its own way to close the window.
 const guestEmbedded = window.parent !== window && new URLSearchParams(location.search).get('embed') === '1';
-if (!guestEmbedded && !isMobileView() && localStorage.getItem('cow_guest_panel') !== '0') toggleSessionPanel(true);
+if (!guestEmbedded && !isMobileView() && localStorage.getItem('n3agent_guest_panel') !== '0') toggleSessionPanel(true);
 
 if (guestEmbedded) {
     const closeBtn = document.getElementById('guest-close-btn');

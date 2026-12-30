@@ -2,7 +2,7 @@
 set -e
 
 # ============================
-# CowAgent Management Script
+# N3Agent Management Script
 # ============================
 
 # ANSI colors
@@ -331,9 +331,9 @@ fi
 # Code that predates that file (an older checkout or a lagging mirror) only
 # looks in the project directory.
 data_dir() {
-    local home_dir="$HOME/.cow"
-    if [ -n "${COW_DATA_DIR:-}" ]; then
-        echo "${COW_DATA_DIR/#\~/$HOME}"
+    local home_dir="$HOME/.n3-agent"
+    if [ -n "${N3AGENT_DATA_DIR:-}" ]; then
+        echo "${N3AGENT_DATA_DIR/#\~/$HOME}"
     elif [ -e "${BASE_DIR}/config.json" ] || [ -L "${BASE_DIR}/config.json" ] || [ ! -f "${BASE_DIR}/cli/data_root.py" ]; then
         echo "${BASE_DIR}"
     elif [ -f "${home_dir}/config.json" ] || { mkdir -p "$home_dir" 2>/dev/null && [ -w "$home_dir" ]; }; then
@@ -422,25 +422,25 @@ check_python_version() {
 
 # Clone project
 clone_project() {
-    echo -e "${GREEN}🔍 Cloning CowAgent project...${NC}"
+    echo -e "${GREEN}🔍 Cloning N3Agent project...${NC}"
 
-    if [ -d "CowAgent" ]; then
+    if [ -d "N3Agent" ]; then
         # An existing directory is automatically backed up (no prompt) so the
         # installer stays one-shot / hands-off.
-        local backup_dir="CowAgent_backup_$(date +%s)"
-        echo -e "${YELLOW}⚠️  $(t "目录 'CowAgent' 已存在，自动备份到" "Directory 'CowAgent' exists, backing up to") '$backup_dir'...${NC}"
-        mv CowAgent "$backup_dir"
+        local backup_dir="N3Agent_backup_$(date +%s)"
+        echo -e "${YELLOW}⚠️  $(t "目录 'N3Agent' 已存在，自动备份到" "Directory 'N3Agent' exists, backing up to") '$backup_dir'...${NC}"
+        mv N3Agent "$backup_dir"
     fi
 
     check_and_install_tool git
 
     if ! command -v git &> /dev/null; then
         echo -e "${YELLOW}⚠️  Git not available. Trying wget/curl...${NC}"
-        local zip_url="https://gitee.com/zhayujie/CowAgent/repository/archive/master.zip"
+        local zip_url="https://github.com/Aqvdrt/N3Agent/repository/archive/master.zip"
         if command -v wget &> /dev/null; then
-            wget "$zip_url" -O CowAgent.zip
+            wget "$zip_url" -O N3Agent.zip
         elif command -v curl &> /dev/null; then
-            curl -L "$zip_url" -o CowAgent.zip
+            curl -L "$zip_url" -o N3Agent.zip
         else
             echo -e "${RED}❌ Cannot download project. Please install Git, wget, or curl.${NC}"
             exit 1
@@ -448,22 +448,22 @@ clone_project() {
         # Unzip: prefer `unzip`, otherwise fall back to Python's zipfile (no
         # extra dependency) so minimal environments without unzip still work.
         if command -v unzip &> /dev/null; then
-            unzip CowAgent.zip
+            unzip N3Agent.zip
         elif command -v python3 &> /dev/null; then
-            python3 -m zipfile -e CowAgent.zip .
+            python3 -m zipfile -e N3Agent.zip .
         elif command -v python &> /dev/null; then
-            python -m zipfile -e CowAgent.zip .
+            python -m zipfile -e N3Agent.zip .
         else
             echo -e "${RED}❌ Cannot extract archive. Please install 'unzip' or Python.${NC}"
             exit 1
         fi
-        # Archive top-level dir name may vary (CowAgent-master, etc.); detect it.
-        local _extracted="CowAgent-master"
+        # Archive top-level dir name may vary (N3Agent-master, etc.); detect it.
+        local _extracted="N3Agent-master"
         if [ ! -d "$_extracted" ]; then
-            _extracted=$(ls -d CowAgent-*/ 2>/dev/null | head -1 | sed 's:/*$::')
+            _extracted=$(ls -d N3Agent-*/ 2>/dev/null | head -1 | sed 's:/*$::')
         fi
-        [ -n "$_extracted" ] && [ -d "$_extracted" ] && mv "$_extracted" CowAgent
-        rm -f CowAgent.zip
+        [ -n "$_extracted" ] && [ -d "$_extracted" ] && mv "$_extracted" N3Agent
+        rm -f N3Agent.zip
     else
         local clone_ok=false
         # Detect and temporarily disable invalid git proxy settings
@@ -479,11 +479,11 @@ clone_project() {
         # Test GitHub connectivity before attempting clone
         if curl -sI --connect-timeout 5 --max-time 10 https://github.com > /dev/null 2>&1; then
             echo -e "${YELLOW}🌐 GitHub is reachable, cloning from GitHub...${NC}"
-            _timeout 60 git clone --depth 10 --progress https://github.com/zhayujie/CowAgent.git && clone_ok=true
+            _timeout 60 git clone --depth 10 --progress https://github.com/Aqvdrt/N3Agent.git && clone_ok=true
         fi
         if [ "$clone_ok" = false ]; then
             echo -e "${YELLOW}⚠️  GitHub clone failed or timed out, switching to Gitee mirror...${NC}"
-            _timeout 30 git clone --depth 10 --progress https://gitee.com/zhayujie/CowAgent.git && clone_ok=true
+            _timeout 30 git clone --depth 10 --progress https://github.com/Aqvdrt/N3Agent.git && clone_ok=true
         fi
         if [ "$clone_ok" = false ]; then
             echo -e "${RED}❌ Project clone failed. Please check network connection.${NC}"
@@ -497,7 +497,7 @@ clone_project() {
         fi
     fi
 
-    cd CowAgent || { echo -e "${RED}❌ Failed to enter project directory.${NC}"; exit 1; }
+    cd N3Agent || { echo -e "${RED}❌ Failed to enter project directory.${NC}"; exit 1; }
     export BASE_DIR=$(pwd)
     echo -e "${GREEN}✅ Project cloned successfully: $BASE_DIR${NC}"
     
@@ -587,13 +587,13 @@ install_dependencies() {
     rm -f /tmp/pip_install.log
 
     # Register `cow` CLI command via editable install
-    echo -e "${YELLOW}Registering cow CLI...${NC}"
+    echo -e "${YELLOW}Registering n3-agent CLI...${NC}"
     set +e
     $PYTHON_CMD -m pip install -e . $PIP_EXTRA_ARGS $PIP_MIRROR > /dev/null 2>&1
-    if command -v cow &> /dev/null; then
-        echo -e "${GREEN}✅ cow CLI registered.${NC}"
+    if command -v n3-agent &> /dev/null; then
+        echo -e "${GREEN}✅ n3-agent CLI registered.${NC}"
     else
-        echo -e "${YELLOW}⚠️  cow CLI not in PATH, you can still use: $PYTHON_CMD -m cli.cli${NC}"
+        echo -e "${YELLOW}⚠️  n3-agent CLI not in PATH, you can still use: $PYTHON_CMD -m cli.cli${NC}"
     fi
     set -e
 }
@@ -651,13 +651,13 @@ read_model_config() {
 # Run `cli login` with extra arguments. The result waits in a private temp file
 # until create_config_file merges it into config.json.
 cowagent_login() {
-    COWAGENT_LOGIN_FILE="$(mktemp "${TMPDIR:-/tmp}/cow-login.XXXXXX")"
-    if (cd "${BASE_DIR}" && $PYTHON_CMD -m cli.cli login --lang "$UI_LANG" --output "$COWAGENT_LOGIN_FILE" "$@"); then
+    N3AGENT_LOGIN_FILE="$(mktemp "${TMPDIR:-/tmp}/cow-login.XXXXXX")"
+    if (cd "${BASE_DIR}" && $PYTHON_CMD -m cli.cli login --lang "$UI_LANG" --output "$N3AGENT_LOGIN_FILE" "$@"); then
         MODEL_NAME=""
         return 0
     fi
-    rm -f "$COWAGENT_LOGIN_FILE"
-    COWAGENT_LOGIN_FILE=""
+    rm -f "$N3AGENT_LOGIN_FILE"
+    N3AGENT_LOGIN_FILE=""
     return 1
 }
 
@@ -677,7 +677,7 @@ cowagent_key() {
         MODEL_SKIPPED="true"
         return 0
     fi
-    # A here-string, not a pipe: a piped function runs in a subshell and loses COWAGENT_LOGIN_FILE.
+    # A here-string, not a pipe: a piped function runs in a subshell and loses N3AGENT_LOGIN_FILE.
     cowagent_login --site "$site" --key-stdin <<< "$_api_key"
 }
 
@@ -687,9 +687,9 @@ model_retry_hint() {
 
 # Configure model. "skip" leaves the model empty so the web console's guide
 # picks it up after first start. Returns non-zero to show the first menu again:
-# going back from the vendor list, or a CowAgent sign-in or key that failed.
+# going back from the vendor list, or a N3Agent sign-in or key that failed.
 configure_model() {
-    COWAGENT_LOGIN_FILE=""
+    N3AGENT_LOGIN_FILE=""
     MODEL_SKIPPED=""
     USE_LINKAI=""
     case "$model_choice" in
@@ -928,15 +928,15 @@ create_config_file() {
     SLACK_BOT_TOKEN="${SLACK_BOT_TOKEN:-}" \
     SLACK_APP_TOKEN="${SLACK_APP_TOKEN:-}" \
     DISCORD_TOKEN="${DISCORD_TOKEN:-}" \
-    COWAGENT_LOGIN_FILE="${COWAGENT_LOGIN_FILE:-}" \
-    COW_LANG="${INSTALL_LANG:-auto}" \
+    N3AGENT_LOGIN_FILE="${N3AGENT_LOGIN_FILE:-}" \
+    N3AGENT_LANG="${INSTALL_LANG:-auto}" \
     $PYTHON_CMD -c "
 import json, os
 e = os.environ.get
 base = {
     'channel_type': e('CHANNEL_TYPE') or 'web',
     'model': e('MODEL_NAME') or '',
-    'cow_lang': e('COW_LANG', 'auto'),
+    'n3agent_lang': e('N3AGENT_LANG', 'auto'),
     'open_ai_api_key': e('OPENAI_KEY', ''),
     'open_ai_api_base': e('OPENAI_BASE'),
     'claude_api_key': e('CLAUDE_KEY', ''),
@@ -996,7 +996,7 @@ for key, spec in channel_map.get(ch, {}).items():
         base[key] = _to_int(e(env_name), 9899 if key == 'web_port' else 9898) if conv is int else conv(e(env_name))
     else:
         base[key] = e(spec, '')
-login_file = e('COWAGENT_LOGIN_FILE')
+login_file = e('N3AGENT_LOGIN_FILE')
 if login_file and os.path.isfile(login_file) and os.path.getsize(login_file):
     with open(login_file) as f:
         base.update(json.load(f))
@@ -1004,7 +1004,7 @@ os.umask(0o077)
 with open(e('CONFIG_FILE'), 'w') as f:
     json.dump(base, f, indent=2, ensure_ascii=False)
 "
-    [ -n "${COWAGENT_LOGIN_FILE:-}" ] && rm -f "$COWAGENT_LOGIN_FILE"
+    [ -n "${N3AGENT_LOGIN_FILE:-}" ] && rm -f "$N3AGENT_LOGIN_FILE"
 
     echo -e "${GREEN}✅ $(t "配置文件创建成功" "Configuration file created successfully"): ${config_file}${NC}"
 }
@@ -1012,17 +1012,17 @@ with open(e('CONFIG_FILE'), 'w') as f:
 # Start project
 start_project() {
     echo ""
-    echo -e "${GREEN}${EMOJI_ROCKET} Starting CowAgent...${NC}"
+    echo -e "${GREEN}${EMOJI_ROCKET} Starting N3Agent...${NC}"
     sleep 1
 
     local USE_COW=false
-    if command -v cow &> /dev/null; then
+    if command -v n3-agent &> /dev/null; then
         USE_COW=true
     fi
 
     if $USE_COW; then
         cd "${BASE_DIR}"
-        cow start --no-logs
+        n3-agent start --no-logs
     else
         if [ ! -f "$(data_dir)/nohup.out" ]; then
             touch "$(data_dir)/nohup.out"
@@ -1032,10 +1032,10 @@ start_project() {
 
         if [[ "$OS_TYPE" == "Linux" ]]; then
             nohup setsid $PYTHON_CMD "${BASE_DIR}/app.py" > "$(data_dir)/nohup.out" 2>&1 &
-            echo -e "${GREEN}${EMOJI_COW} CowAgent started on Linux (using $PYTHON_CMD)${NC}"
+            echo -e "${GREEN}${EMOJI_COW} N3Agent started on Linux (using $PYTHON_CMD)${NC}"
         elif [[ "$OS_TYPE" == "Darwin" ]]; then
             nohup $PYTHON_CMD "${BASE_DIR}/app.py" > "$(data_dir)/nohup.out" 2>&1 &
-            echo -e "${GREEN}${EMOJI_COW} CowAgent started on macOS (using $PYTHON_CMD)${NC}"
+            echo -e "${GREEN}${EMOJI_COW} N3Agent started on macOS (using $PYTHON_CMD)${NC}"
         else
             echo -e "${RED}❌ Unsupported OS: ${OS_TYPE}${NC}"
             exit 1
@@ -1045,7 +1045,7 @@ start_project() {
     sleep 2
     echo ""
     echo -e "${CYAN}${BOLD}=========================================${NC}"
-    echo -e "${GREEN}${EMOJI_CHECK} $(t "CowAgent 已在后台运行" "CowAgent is now running in background")!${NC}"
+    echo -e "${GREEN}${EMOJI_CHECK} $(t "N3Agent 已在后台运行" "N3Agent is now running in background")!${NC}"
     echo -e "${GREEN}${EMOJI_CHECK} $(t "关闭终端后进程仍会继续运行" "Process will continue after closing terminal").${NC}"
     echo -e "${CYAN}$ACCESS_INFO${NC}"
 
@@ -1055,29 +1055,29 @@ start_project() {
         echo ""
         echo -e "${YELLOW}${EMOJI_WARN} $(t "尚未配置模型，请在 Web 控制台完成配置" "Model not configured yet, please finish setup in the web console"):${NC}"
         echo -e "${CYAN}   http://localhost:${_port}/${NC}"
-        local _login="cow login"
+        local _login="n3-agent login"
         $USE_COW || _login="$PYTHON_CMD -m cli.cli login"
         echo -e "${YELLOW}$(t "也可以运行 ${_login} 登录 CowAgent 模型服务" "Or run '${_login}' to sign in to the CowAgent model service")${NC}"
     fi
     echo ""
     echo -e "${CYAN}${BOLD}$(t "管理命令" "Management Commands"):${NC}"
     if $USE_COW; then
-        echo -e "  ${GREEN}cow stop${NC}       $(t "停止服务" "Stop the service")"
-        echo -e "  ${GREEN}cow restart${NC}    $(t "重启服务" "Restart the service")"
-        echo -e "  ${GREEN}cow status${NC}     $(t "查看状态" "Check status")"
-        echo -e "  ${GREEN}cow logs${NC}       $(t "查看日志" "View logs")"
-        echo -e "  ${GREEN}cow update${NC}     $(t "更新并重启" "Update and restart")"
-        echo -e "  ${GREEN}cow install-browser${NC}  $(t "安装浏览器工具" "Install browser tool")"
+        echo -e "  ${GREEN}n3-agent stop${NC}       $(t "停止服务" "Stop the service")"
+        echo -e "  ${GREEN}n3-agent restart${NC}    $(t "重启服务" "Restart the service")"
+        echo -e "  ${GREEN}n3-agent status${NC}     $(t "查看状态" "Check status")"
+        echo -e "  ${GREEN}n3-agent logs${NC}       $(t "查看日志" "View logs")"
+        echo -e "  ${GREEN}n3-agent update${NC}     $(t "更新并重启" "Update and restart")"
+        echo -e "  ${GREEN}n3-agent install-browser${NC}  $(t "安装浏览器工具" "Install browser tool")"
     else
         echo -e "  ${GREEN}./run.sh stop${NC}       $(t "停止服务" "Stop the service")"
         echo -e "  ${GREEN}./run.sh restart${NC}    $(t "重启服务" "Restart the service")"
         echo -e "  ${GREEN}./run.sh status${NC}     $(t "查看状态" "Check status")"
         echo -e "  ${GREEN}./run.sh logs${NC}       $(t "查看日志" "View logs")"
         echo -e "  ${GREEN}./run.sh update${NC}     $(t "更新并重启" "Update and restart")"
-        echo -e "  ${GREEN}cow install-browser${NC}  $(t "安装浏览器工具" "Install browser tool")"
+        echo -e "  ${GREEN}n3-agent install-browser${NC}  $(t "安装浏览器工具" "Install browser tool")"
     fi
     echo ""
-    echo -e "${YELLOW}$(t "提示：需要让 Agent 浏览网页时，运行 cow install-browser 安装浏览器工具" "Tip: to let the Agent browse the web, run 'cow install-browser' to install the browser tool")${NC}"
+    echo -e "${YELLOW}$(t "提示：需要让 Agent 浏览网页时，运行 n3-agent install-browser 安装浏览器工具" "Tip: to let the Agent browse the web, run 'n3-agent install-browser' to install the browser tool")${NC}"
     echo -e "${CYAN}${BOLD}=========================================${NC}"
     echo ""
 
@@ -1089,7 +1089,7 @@ start_project() {
 # Show usage
 show_usage() {
     echo -e "${CYAN}${BOLD}=========================================${NC}"
-    echo -e "${CYAN}${BOLD}   ${EMOJI_COW} CowAgent Management Script${NC}"
+    echo -e "${CYAN}${BOLD}   ${EMOJI_COW} N3Agent Management Script${NC}"
     echo -e "${CYAN}${BOLD}=========================================${NC}"
     echo ""
     echo -e "${YELLOW}$(t "用法" "Usage"):${NC}"
@@ -1130,9 +1130,9 @@ is_running() {
     [ -n "$(get_pid)" ]
 }
 
-# Check if cow CLI is available
+# Check if n3-agent CLI is available
 has_cow() {
-    command -v cow &> /dev/null
+    command -v n3-agent &> /dev/null
 }
 
 # Start service
@@ -1145,10 +1145,10 @@ cmd_start() {
 
     if has_cow; then
         cd "${BASE_DIR}"
-        cow start
+        n3-agent start
     else
         if is_running; then
-            echo -e "${YELLOW}${EMOJI_WARN} $(t "CowAgent 已在运行中" "CowAgent is already running") (PID: $(get_pid))${NC}"
+            echo -e "${YELLOW}${EMOJI_WARN} $(t "N3Agent 已在运行中" "N3Agent is already running") (PID: $(get_pid))${NC}"
             echo -e "${YELLOW}$(t "使用 './run.sh restart' 重启" "Use './run.sh restart' to restart")${NC}"
             return
         fi
@@ -1164,12 +1164,12 @@ cmd_stop() {
     set +e
     if has_cow; then
         cd "${BASE_DIR}"
-        cow stop
+        n3-agent stop
     else
-        echo -e "${GREEN}${EMOJI_STOP} $(t "正在停止 CowAgent" "Stopping CowAgent")...${NC}"
+        echo -e "${GREEN}${EMOJI_STOP} $(t "正在停止 N3Agent" "Stopping N3Agent")...${NC}"
 
         if ! is_running; then
-            echo -e "${YELLOW}${EMOJI_WARN} $(t "CowAgent 未在运行" "CowAgent is not running")${NC}"
+            echo -e "${YELLOW}${EMOJI_WARN} $(t "N3Agent 未在运行" "N3Agent is not running")${NC}"
             return 0
         fi
 
@@ -1189,7 +1189,7 @@ cmd_stop() {
             kill -9 ${pid} 2>/dev/null || true
         fi
 
-        echo -e "${GREEN}${EMOJI_CHECK} $(t "CowAgent 已停止" "CowAgent stopped")${NC}"
+        echo -e "${GREEN}${EMOJI_CHECK} $(t "N3Agent 已停止" "N3Agent stopped")${NC}"
     fi
 }
 
@@ -1197,7 +1197,7 @@ cmd_stop() {
 cmd_restart() {
     if has_cow; then
         cd "${BASE_DIR}"
-        cow restart
+        n3-agent restart
     else
         cmd_stop
         sleep 1
@@ -1209,10 +1209,10 @@ cmd_restart() {
 cmd_status() {
     if has_cow; then
         cd "${BASE_DIR}"
-        cow status
+        n3-agent status
     else
         echo -e "${CYAN}${BOLD}=========================================${NC}"
-        echo -e "${CYAN}${BOLD}   ${EMOJI_COW} CowAgent Status${NC}"
+        echo -e "${CYAN}${BOLD}   ${EMOJI_COW} N3Agent Status${NC}"
         echo -e "${CYAN}${BOLD}=========================================${NC}"
 
         if is_running; then
@@ -1242,7 +1242,7 @@ cmd_status() {
 cmd_logs() {
     if has_cow; then
         cd "${BASE_DIR}"
-        cow logs -f
+        n3-agent logs -f
     else
         if [ -f "$(data_dir)/nohup.out" ]; then
             echo -e "${YELLOW}$(t "查看日志（Ctrl+C 退出）" "Viewing logs (Ctrl+C to exit)"):${NC}"
@@ -1263,7 +1263,7 @@ cmd_config() {
     # Choose language first so the rest of the flow is localized.
     select_language
     echo ""
-    echo -e "${YELLOW}${EMOJI_WRENCH} $(t "正在重新配置 CowAgent" "Reconfiguring CowAgent")...${NC}"
+    echo -e "${YELLOW}${EMOJI_WRENCH} $(t "正在重新配置 N3Agent" "Reconfiguring N3Agent")...${NC}"
     
     if [ -f "$(data_dir)/config.json" ]; then
         backup_file="$(data_dir)/config.json.backup.$(date +%s)"
@@ -1289,7 +1289,7 @@ cmd_config() {
 
 # Update project
 cmd_update() {
-    echo -e "${GREEN}${EMOJI_WRENCH} $(t "正在更新 CowAgent" "Updating CowAgent")...${NC}"
+    echo -e "${GREEN}${EMOJI_WRENCH} $(t "正在更新 N3Agent" "Updating N3Agent")...${NC}"
     cd "${BASE_DIR}"
     
     # Pull latest code first (service still running)
@@ -1300,7 +1300,7 @@ cmd_update() {
             pull_ok=true
         else
             echo -e "${YELLOW}⚠️  $(t "git pull 失败，尝试 Gitee 镜像" "git pull failed, trying Gitee mirror")...${NC}"
-            git remote set-url origin https://gitee.com/zhayujie/CowAgent.git
+            git remote set-url origin https://github.com/Aqvdrt/N3Agent.git
             if git pull; then
                 pull_ok=true
             else
@@ -1341,7 +1341,7 @@ install_mode() {
     set +e
     clear
     echo -e "${CYAN}${BOLD}=========================================${NC}"
-    echo -e "${CYAN}${BOLD}   ${EMOJI_COW} CowAgent Installation${NC}"
+    echo -e "${CYAN}${BOLD}   ${EMOJI_COW} N3Agent Installation${NC}"
     echo -e "${CYAN}${BOLD}=========================================${NC}"
     echo ""
 
@@ -1406,16 +1406,16 @@ require_project_dir() {
     fi
 }
 
-# Initialize UI_LANG for management commands: prefer cow_lang from an existing
+# Initialize UI_LANG for management commands: prefer n3agent_lang from an existing
 # config.json, otherwise fall back to environment detection. The install flow
 # overrides this later via select_language().
 init_ui_lang() {
     [ -n "$UI_LANG" ] && return
     local cfg_lang=""
     if [ -f "$(data_dir)/config.json" ]; then
-        # `|| true`: grep returns 1 when cow_lang is absent, which would abort
+        # `|| true`: grep returns 1 when n3agent_lang is absent, which would abort
         # the whole script under `set -e` at the very first management command.
-        cfg_lang=$(grep -o '"cow_lang"[[:space:]]*:[[:space:]]*"[^"]*"' "$(data_dir)/config.json" 2>/dev/null | cut -d'"' -f4 || true)
+        cfg_lang=$(grep -o '"n3agent_lang"[[:space:]]*:[[:space:]]*"[^"]*"' "$(data_dir)/config.json" 2>/dev/null | cut -d'"' -f4 || true)
     fi
     case "$cfg_lang" in
         zh) UI_LANG="zh" ;;

@@ -41,8 +41,8 @@ MODEL = os.environ.get("EVAL_MODEL", "gpt-4.1-mini")
 
 class Worker:
     def __init__(self, workdir: Path, **init):
-        env = dict(os.environ, COWAGENT_DIR=str(common.COWAGENT_DIR), COW_DATA_DIR=str(workdir / "data"))
-        self.p = subprocess.Popen([os.environ.get("COW_PYTHON", sys.executable), str(HERE / "worker.py")],
+        env = dict(os.environ, COWAGENT_DIR=str(common.COWAGENT_DIR), N3AGENT_DATA_DIR=str(workdir / "data"))
+        self.p = subprocess.Popen([os.environ.get("N3AGENT_PYTHON", sys.executable), str(HERE / "worker.py")],
                                   stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, env=env,
                                   stderr=open(workdir / "worker.log", "a"))
         r = self.send({"cmd": "init", "workspace": str(workdir / "workspace"), "model": MODEL, **init})

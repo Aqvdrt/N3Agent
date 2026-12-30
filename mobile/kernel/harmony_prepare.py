@@ -47,7 +47,7 @@ OPENSSL_TARGETS = {"arm64-v8a": "linux-aarch64", "x86_64": "linux-x86_64"}
 HERE = os.path.dirname(os.path.abspath(__file__))
 REQUIREMENTS = os.path.join(HERE, "requirements.txt")
 OUT = os.path.abspath(os.path.join(HERE, "..", "harmony", "cow-python"))
-WORK = os.path.expanduser(os.environ.get("COW_HARMONY_WORK", "~/.cache/cow-harmony-python"))
+WORK = os.path.expanduser(os.environ.get("N3AGENT_HARMONY_WORK", "~/.cache/cow-harmony-python"))
 NDK = os.environ.get("OHOS_NDK", "/opt/ohos/linux/native")
 JOBS = str(os.cpu_count() or 4)
 

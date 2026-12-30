@@ -1,4 +1,4 @@
-"""cow knowledge - Knowledge base management commands."""
+"""n3-agent knowledge - Knowledge base management commands."""
 
 import os
 

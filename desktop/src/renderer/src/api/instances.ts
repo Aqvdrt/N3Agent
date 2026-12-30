@@ -1,5 +1,5 @@
 /**
- * Other CowAgent devices this app can drive besides the one it starts itself,
+ * Other N3Agent devices this app can drive besides the one it starts itself,
  * joined with a one-time pairing code made on that device.
  *
  * Plain storage helpers with no app imports, so the API client can read the
@@ -35,22 +35,22 @@ interface InstancesDoc {
   items: Instance[]
 }
 
-const INSTANCES_KEY = 'cow_instances'
-const STATE_PREFIX = 'cow_instance_state:'
+const INSTANCES_KEY = 'n3agent_instances'
+const STATE_PREFIX = 'n3agent_instance_state:'
 
 // Remembered per instance: they point at sessions, Agents and menus that only
 // exist on the instance they came from.
 const SCOPED_KEYS = [
-  'cow_active_agent',
-  'cow_memory_agent',
-  'cow_knowledge_agent',
-  'cow_menu_cache',
-  'cow_collapsed_projects',
-  'cow_session_owners',
-  'cow_artifacts_scope',
-  'cow_message_queues',
+  'n3agent_active_agent',
+  'n3agent_memory_agent',
+  'n3agent_knowledge_agent',
+  'n3agent_menu_cache',
+  'n3agent_collapsed_projects',
+  'n3agent_session_owners',
+  'n3agent_artifacts_scope',
+  'n3agent_message_queues',
 ]
-const SCOPED_PREFIXES = ['cow_session_id']
+const SCOPED_PREFIXES = ['n3agent_session_id']
 
 export class InstanceError extends Error {
   constructor(
@@ -74,7 +74,7 @@ function fetchWithin(url: string, init: RequestInit, timeout: number): Promise<R
 /**
  * Discovery at `base`, or an InstanceError saying why there is none:
  * unreachable / timeout / blocked (answers, but not to this app) / login (a
- * sign-in gateway) / outdated (CowAgent from before devices) / not_cowagent.
+ * sign-in gateway) / outdated (N3Agent from before devices) / not_cowagent.
  */
 export async function diagnoseInstance(base: string, timeout = 6000): Promise<Discovery> {
   const host = instanceHost(base)
@@ -120,7 +120,7 @@ export async function deviceInfo(): Promise<{ name: string; platform: string; ap
   ])
   const ua = navigator.userAgent
   const system = /Mac/.test(ua) ? 'macOS' : /Windows/.test(ua) ? 'Windows' : /Linux/.test(ua) ? 'Linux' : ''
-  const name = host || (system ? `CowAgent Desktop · ${system}` : 'CowAgent Desktop')
+  const name = host || (system ? `N3Agent Desktop · ${system}` : 'N3Agent Desktop')
   return { name: name.slice(0, 60), platform: 'desktop', app_version: version || '' }
 }
 

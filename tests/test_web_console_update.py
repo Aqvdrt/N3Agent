@@ -37,8 +37,8 @@ def test_parse_and_compare_versions():
 def test_git_checkout_is_supported_on_unix(tmp_path, monkeypatch):
     (tmp_path / ".git").mkdir()
     monkeypatch.setattr(sys, "platform", "linux")
-    monkeypatch.delenv("COW_DESKTOP", raising=False)
-    monkeypatch.delenv("COW_DOCKER", raising=False)
+    monkeypatch.delenv("N3AGENT_DESKTOP", raising=False)
+    monkeypatch.delenv("N3AGENT_DOCKER", raising=False)
     monkeypatch.setattr("cli.update_service._is_docker_install", lambda: False)
     kind = detect_install_kind(str(tmp_path))
     assert kind.kind == "git"
@@ -53,8 +53,8 @@ def _native_git_worktree(tmp_path, monkeypatch, detached=False, separate_gitdir=
             monkeypatch.delenv(key, raising=False)
     monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
     monkeypatch.setenv("GIT_CONFIG_GLOBAL", os.devnull)
-    monkeypatch.delenv("COW_DESKTOP", raising=False)
-    monkeypatch.delenv("COW_DOCKER", raising=False)
+    monkeypatch.delenv("N3AGENT_DESKTOP", raising=False)
+    monkeypatch.delenv("N3AGENT_DOCKER", raising=False)
     monkeypatch.setattr("cli.update_service._is_docker_install", lambda: False)
     repo = tmp_path / "repo"
     repo.mkdir()
@@ -97,7 +97,7 @@ def test_native_gitfile_dirty_checkout_blocks_before_restart(tmp_path, monkeypat
     assert caught.value.step == "git_pull"
     assert "local changes" in str(caught.value)
     assert changed.read_text(encoding="utf-8") == "owned local changes\n"
-    assert not (worktree / ".cow.pid").exists()
+    assert not (worktree / ".n3-agent.pid").exists()
 
 
 def test_native_detached_worktree_pull_failure_stays_safe(tmp_path, monkeypatch):
@@ -112,7 +112,7 @@ def test_native_detached_worktree_pull_failure_stays_safe(tmp_path, monkeypatch)
 
 
 def test_arbitrary_gitfile_is_not_update_supported(tmp_path, monkeypatch):
-    monkeypatch.delenv("COW_DESKTOP", raising=False)
+    monkeypatch.delenv("N3AGENT_DESKTOP", raising=False)
     monkeypatch.setattr("cli.update_service._is_docker_install", lambda: False)
     (tmp_path / ".git").write_text("arbitrary marker\n", encoding="utf-8")
     kind = detect_install_kind(str(tmp_path))
@@ -131,7 +131,7 @@ def test_gitfile_without_git_executable_degrades(tmp_path, monkeypatch):
 def test_windows_git_checkout_degrades(tmp_path, monkeypatch):
     (tmp_path / ".git").mkdir()
     monkeypatch.setattr(sys, "platform", "win32")
-    monkeypatch.delenv("COW_DESKTOP", raising=False)
+    monkeypatch.delenv("N3AGENT_DESKTOP", raising=False)
     monkeypatch.setattr("cli.update_service._is_docker_install", lambda: False)
     kind = detect_install_kind(str(tmp_path))
     assert kind.kind == "git"
@@ -147,7 +147,7 @@ def test_docker_and_packaged_degrade(tmp_path, monkeypatch):
     assert kind.update_supported is False
 
     monkeypatch.setattr("cli.update_service._is_docker_install", lambda: False)
-    monkeypatch.setenv("COW_DESKTOP", "1")
+    monkeypatch.setenv("N3AGENT_DESKTOP", "1")
     kind = detect_install_kind(str(tmp_path))
     assert kind.kind == "packaged"
     assert kind.update_supported is False
@@ -379,8 +379,8 @@ def test_frontend_contract():
 def test_managed_install_never_self_updates(tmp_path, monkeypatch):
     (tmp_path / ".git").mkdir()
     monkeypatch.setattr(sys, "platform", "linux")
-    monkeypatch.setenv("COW_DEPLOYMENT", "managed")
-    monkeypatch.setenv("COW_MANAGE_URL", "https://example.com/instances/a")
+    monkeypatch.setenv("N3AGENT_DEPLOYMENT", "managed")
+    monkeypatch.setenv("N3AGENT_MANAGE_URL", "https://example.com/instances/a")
     kind = detect_install_kind(str(tmp_path))
     assert kind.kind == "managed"
     assert kind.update_supported is False
@@ -395,25 +395,25 @@ def test_managed_install_never_self_updates(tmp_path, monkeypatch):
 
 def test_manage_url_only_for_managed_and_http(tmp_path, monkeypatch):
     monkeypatch.setattr(sys, "platform", "linux")
-    monkeypatch.setenv("COW_MANAGE_URL", "javascript:alert(1)")
-    monkeypatch.setenv("COW_DEPLOYMENT", "managed")
+    monkeypatch.setenv("N3AGENT_MANAGE_URL", "javascript:alert(1)")
+    monkeypatch.setenv("N3AGENT_DEPLOYMENT", "managed")
     assert version_payload(str(tmp_path))["manage_url"] == ""
-    monkeypatch.setenv("COW_MANAGE_URL", "https://example.com")
-    monkeypatch.setenv("COW_DEPLOYMENT", "docker")
+    monkeypatch.setenv("N3AGENT_MANAGE_URL", "https://example.com")
+    monkeypatch.setenv("N3AGENT_DEPLOYMENT", "docker")
     assert version_payload(str(tmp_path))["manage_url"] == ""
 
 
 def test_deployment_reads_the_enum_and_the_older_flags(monkeypatch):
     from common.deployment import deployment
 
-    for key in ("COW_DEPLOYMENT", "COW_DESKTOP", "COW_DOCKER"):
+    for key in ("N3AGENT_DEPLOYMENT", "N3AGENT_DESKTOP", "N3AGENT_DOCKER"):
         monkeypatch.delenv(key, raising=False)
     assert deployment() == "source"
-    monkeypatch.setenv("COW_DESKTOP", "1")
+    monkeypatch.setenv("N3AGENT_DESKTOP", "1")
     assert deployment() == "desktop"
-    monkeypatch.setenv("COW_DEPLOYMENT", "Managed")
+    monkeypatch.setenv("N3AGENT_DEPLOYMENT", "Managed")
     assert deployment() == "managed"
-    monkeypatch.setenv("COW_DEPLOYMENT", "bogus")
+    monkeypatch.setenv("N3AGENT_DEPLOYMENT", "bogus")
     assert deployment() == "desktop"
-    monkeypatch.setenv("COW_DEPLOYMENT", "source")
+    monkeypatch.setenv("N3AGENT_DEPLOYMENT", "source")
     assert deployment() == "source"

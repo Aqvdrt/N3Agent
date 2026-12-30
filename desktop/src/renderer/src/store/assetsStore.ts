@@ -9,7 +9,7 @@ import { useTaskStore } from './taskStore'
 interface AssetsState {
   /** /api/assets/status; null until it answers. */
   sync: AssetsSync | null
-  /** False once the backend answers that it has no /api/assets at all (an older CowAgent). */
+  /** False once the backend answers that it has no /api/assets at all (an older N3Agent). */
   supported: boolean
   /** Latest versions, for the card where no transfers are known (git, or a member without the group). */
   recent: AssetVersion[]

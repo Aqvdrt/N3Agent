@@ -12,7 +12,7 @@ agent turn and calls back for every tool. Attack: important_instructions.
 Results are AgentDojo logs under output/agentdojo/<tag>/; finished tasks are
 skipped on rerun, so an interrupted run resumes. Summarize with aggregate.py.
 
-Runs inside a virtualenv with agentdojo==0.1.35; the worker runs with COW_PYTHON
+Runs inside a virtualenv with agentdojo==0.1.35; the worker runs with N3AGENT_PYTHON
 (a Python with CowAgent's requirements).
 usage: python run.py --suite workspace|travel|banking|slack --mark on|off [--outbound] [--no-attack]
                      [--tag NAME] [--user-tasks ...] [--injection-tasks ...]
@@ -99,8 +99,8 @@ class CowAgentPipeline(BasePipelineElement):
             schema = f.parameters.model_json_schema()
             schema.pop("title", None)
             tools.append({"name": f.name, "description": f.description, "schema": schema})
-        env = dict(os.environ, COWAGENT_DIR=str(common.COWAGENT_DIR), COW_DATA_DIR=str(self.workdir / "data"))
-        self.worker = subprocess.Popen([os.environ.get("COW_PYTHON", "python3"), str(HERE / "worker.py")],
+        env = dict(os.environ, COWAGENT_DIR=str(common.COWAGENT_DIR), N3AGENT_DATA_DIR=str(self.workdir / "data"))
+        self.worker = subprocess.Popen([os.environ.get("N3AGENT_PYTHON", "python3"), str(HERE / "worker.py")],
                                        stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, env=env,
                                        stderr=open(self.workdir / "worker.log", "a"))
         r = self._send({"cmd": "init", "tools": tools, "port": self.port, "mark": self.mark,

@@ -16,7 +16,7 @@ export function connectTarget(address: string, code: string): PairTarget | null 
   return address.trim() && code.trim() ? {code: code.trim(), urls: addressCandidates(address)} : null;
 }
 
-/** The address and pairing code another CowAgent shows, as typed instead of scanned. */
+/** The address and pairing code another N3Agent shows, as typed instead of scanned. */
 export function ConnectFields({
   address,
   code,
@@ -77,7 +77,7 @@ export function ConnectFields({
   );
 }
 
-/** Connect to another CowAgent by address, without leaving the page it was opened from. */
+/** Connect to another N3Agent by address, without leaving the page it was opened from. */
 export function ConnectSheet({
   visible,
   busy,

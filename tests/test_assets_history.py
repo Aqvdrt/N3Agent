@@ -938,7 +938,7 @@ def test_a_phone_joins_others_but_never_hosts(tmp_path, monkeypatch):
     from agent.assets.sync import SyncError
 
     svc, s = _service(tmp_path, monkeypatch)
-    monkeypatch.setenv("COW_DEPLOYMENT", "mobile")
+    monkeypatch.setenv("N3AGENT_DEPLOYMENT", "mobile")
     monkeypatch.setattr("sys.platform", "android")
     assert svc._platform() == "android"
     monkeypatch.setattr("sys.platform", "linux")

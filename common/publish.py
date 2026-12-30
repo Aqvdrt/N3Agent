@@ -12,7 +12,7 @@ from common.log import logger
 from config import conf
 
 # Subdir under websites/ used by the send tool
-COW_SEND_WEB_SUBDIR = "cow-send"
+N3AGENT_SEND_WEB_SUBDIR = "cow-send"
 
 _base_url_fallback: Optional[Callable[[], str]] = None
 
@@ -138,7 +138,7 @@ def copy_send_file(src_path: str, workspace_root: str) -> str:
     except ValueError:
         pass
 
-    send_dir = os.path.join(publish_dir, COW_SEND_WEB_SUBDIR)
+    send_dir = os.path.join(publish_dir, N3AGENT_SEND_WEB_SUBDIR)
     ext = os.path.splitext(src_path)[1].lower()
     if len(ext) > 12 or not ext.replace(".", "").isalnum():
         ext = ""
@@ -163,7 +163,7 @@ def copy_send_file(src_path: str, workspace_root: str) -> str:
                 os.remove(tmp_path)
             except OSError:
                 pass
-    return f"{base}/{COW_SEND_WEB_SUBDIR}/{dest_name}"
+    return f"{base}/{N3AGENT_SEND_WEB_SUBDIR}/{dest_name}"
 
 
 def _display_path(path: str) -> str:

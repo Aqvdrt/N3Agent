@@ -17,8 +17,8 @@ import { useChatStore, onTurnEnd } from './chatStore'
  */
 
 export const MESSAGE_QUEUE_MAX = 5
-const COLLAPSED_KEY = 'cow_message_queue_collapsed'
-const QUEUES_KEY = 'cow_message_queues'
+const COLLAPSED_KEY = 'n3agent_message_queue_collapsed'
+const QUEUES_KEY = 'n3agent_message_queues'
 
 export interface QueuedMessage {
   id: string

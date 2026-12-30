@@ -52,7 +52,7 @@ def _sent_headers(provider):
 def _image_skill_entry():
     return SkillEntry(
         Skill("image-generation", "Test", "", "", "custom", ""),
-        parse_metadata({"metadata": {"requires": {"anyEnv": ["COW_TEST_MISSING_KEY"]}}}),
+        parse_metadata({"metadata": {"requires": {"anyEnv": ["N3AGENT_TEST_MISSING_KEY"]}}}),
     )
 
 
@@ -85,7 +85,7 @@ def test_keyless_custom_provider_satisfies_skill_requirements(monkeypatch):
         "SKILL_IMAGE_GENERATION_CUSTOM_PROVIDER",
         json.dumps({"api_base": " http://localhost:11434/v1 "}),
     )
-    monkeypatch.delenv("COW_TEST_MISSING_KEY", raising=False)
+    monkeypatch.delenv("N3AGENT_TEST_MISSING_KEY", raising=False)
     entry = _image_skill_entry()
     assert has_custom_provider("image-generation")
     assert should_include_skill(entry)
@@ -97,8 +97,8 @@ def test_custom_provider_without_api_base_does_not_satisfy_skill(monkeypatch):
         "SKILL_IMAGE_GENERATION_CUSTOM_PROVIDER",
         json.dumps({"api_key": ""}),
     )
-    monkeypatch.delenv("COW_TEST_MISSING_KEY", raising=False)
+    monkeypatch.delenv("N3AGENT_TEST_MISSING_KEY", raising=False)
     entry = _image_skill_entry()
     assert not has_custom_provider("image-generation")
     assert not should_include_skill(entry)
-    assert get_missing_requirements(entry) == {"anyEnv": ["COW_TEST_MISSING_KEY"]}
+    assert get_missing_requirements(entry) == {"anyEnv": ["N3AGENT_TEST_MISSING_KEY"]}

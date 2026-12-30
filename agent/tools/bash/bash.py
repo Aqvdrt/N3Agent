@@ -270,8 +270,8 @@ SAFETY:
 
             env.update(script_env(self.cwd))
 
-            # Load environment variables from ~/.cow/.env if it exists
-            env_file = expand_path("~/.cow/.env")
+            # Load environment variables from ~/.n3-agent/.env if it exists
+            env_file = expand_path("~/.n3-agent/.env")
             dotenv_vars = {}
             if os.path.exists(env_file):
                 try:

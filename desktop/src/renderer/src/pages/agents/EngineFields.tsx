@@ -31,7 +31,7 @@ const ENGINE_ENV_NAMES: Record<string, string[]> = {
 }
 const PERMISSIONS = ['read-only', 'workspace-write', 'full-access']
 // A value written as ${NAME} is resolved when the program starts, so a key
-// linked from CowAgent's settings never reaches the page.
+// linked from N3Agent's settings never reaches the page.
 const ENV_REF = /^\$\{[A-Za-z_][A-Za-z0-9_]*\}$/
 
 export interface EnginePreset {
@@ -144,7 +144,7 @@ function rowsOf(env: Record<string, string> | undefined): EnvRow[] {
   return Object.entries(env || {}).map(([key, value]) => ({ key, value }))
 }
 
-// Drop the variables only `fromId` reads and link CowAgent's own settings for
+// Drop the variables only `fromId` reads and link N3Agent's own settings for
 // `toId`, keeping whatever else the user added.
 function relinkEnv(rows: EnvRow[], catalog: EngineCatalog | null, fromId: string, toId: string): EnvRow[] {
   const stale = new Set(presetEnvNames(catalog, fromId))
@@ -198,7 +198,7 @@ export function useEngineDraft(engine: AgentEngine | null | undefined, isNew: bo
   const catalogRef = useRef(catalog)
   catalogRef.current = catalog
 
-  // An engine with no variables yet gets CowAgent's settings linked.
+  // An engine with no variables yet gets N3Agent's settings linked.
   const linkDefaults = (d: EngineDraft, c: EngineCatalog | null): EngineDraft =>
     d.env.length || !isPreset(d.choice) ? d : { ...d, env: rowsOf(presetOf(c, d.choice)?.config_env) }
 

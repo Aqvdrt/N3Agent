@@ -53,9 +53,9 @@ def test_the_handler_sends_the_warning_as_a_header(monkeypatch):
     result = openai_compat.OpenAIChatCompletionsHandler().POST()
 
     assert json.loads(result) == {"id": "chatcmpl-1"}
-    assert "ignored" in headers["X-CowAgent-Warning"]
+    assert "ignored" in headers["X-N3Agent-Warning"]
     # Browser callers can only read a custom response header that CORS exposes.
-    assert "X-CowAgent-Warning" in headers["Access-Control-Expose-Headers"]
+    assert "X-N3Agent-Warning" in headers["Access-Control-Expose-Headers"]
     # Agent clients send tools on every request, so this must not be a warning.
     assert [level for level, _ in logged] == ["info"]
 
@@ -77,4 +77,4 @@ def test_the_handler_sends_no_header_without_tools(monkeypatch):
 
     openai_compat.OpenAIChatCompletionsHandler().POST()
 
-    assert "X-CowAgent-Warning" not in headers
+    assert "X-N3Agent-Warning" not in headers

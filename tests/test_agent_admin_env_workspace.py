@@ -22,7 +22,7 @@ def _ids(service):
 
 @pytest.fixture(autouse=True)
 def _clean_env(monkeypatch):
-    for name in ("agent_workspace", "AGENT_WORKSPACE", "COW_SERVICE_AGENT_WORKSPACE"):
+    for name in ("agent_workspace", "AGENT_WORKSPACE", "N3AGENT_SERVICE_AGENT_WORKSPACE"):
         monkeypatch.delenv(name, raising=False)
 
 

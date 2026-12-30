@@ -326,7 +326,7 @@ function useSpeaker(speaker?: Speaker) {
   const currentId = useAgentStore(s => s.currentId);
   const id = speaker?.id || currentId || '';
   const profile = agents.find(a => a.id === id) ?? roster.find(a => a.id === id);
-  const name = profile?.name || speaker?.name || id || 'CowAgent';
+  const name = profile?.name || speaker?.name || id || 'N3Agent';
   return {agent: profile ?? {id, name}, name, isDefault: !id || id === defaultId};
 }
 

@@ -13,7 +13,7 @@ jest.mock('react-native-keychain', () => ({}));
 
 const OLD = 'http://192.168.1.20:9899';
 const NEW = 'http://192.168.1.35:9899';
-const TOKEN = 'cowd.d_1.secret';
+const TOKEN = 'n3d.d_1.secret';
 const pc: ServerProfile = {id: OLD, name: 'PC', baseUrl: OLD, wsUrl: null, via: 'pairing', instanceId: 'dev_pc'};
 
 /** Which device answers at each address; nobody anywhere else. */
@@ -57,7 +57,7 @@ beforeEach(() => {
       return answer(200, {type: 'instance', protocol: 1, id});
     }
     if (path === '/auth/pair') {
-      return answer(200, {status: 'success', token: `cowd.new.${id}`, instance: {id, name: id}});
+      return answer(200, {status: 'success', token: `n3d.new.${id}`, instance: {id, name: id}});
     }
     return path === '/api/health' || token ? answer(200, {status: 'success'}) : answer(401, {});
   }) as unknown as typeof fetch;
@@ -149,5 +149,5 @@ it('keeps one entry for a computer paired again after it moved, and two for two 
   expect(servers).toHaveLength(2);
   expect(servers.find(s => s.instanceId === 'dev_pc')).toMatchObject({id: pc.id, baseUrl: NEW});
   expect(http.getBaseUrl()).toBe(NEW);
-  expect(http.getToken()).toBe('cowd.new.dev_pc');
+  expect(http.getToken()).toBe('n3d.new.dev_pc');
 });

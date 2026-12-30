@@ -74,46 +74,42 @@ Read more in [Architecture](https://docs.cowagent.ai/intro/architecture).
 
 ## 🚀 Quick Start
 
-CowAgent can be used through a source install, the desktop client, the mobile app, or CowAgent Cloud. See [Choose How to Use](https://docs.cowagent.ai/guide) to compare them.
+N3Agent 当前支持源码运行、桌面客户端与移动端。仓库代码与脚本已独立为 N3Agent，不连接 CowAgent 的更新源。
 
 ### Source Install
 
-A one-line installer takes care of dependencies, configuration, and startup:
-
-**Linux / macOS:**
+**Linux / macOS（一行安装，要求仓库公开可访问）：**
 
 ```bash
-bash <(curl -fsSL https://cdn.link-ai.tech/code/cow/run.sh)
+bash <(curl -fsSL https://raw.githubusercontent.com/Aqvdrt/N3Agent/master/run.sh)
 ```
 
-**Windows (PowerShell):**
+**Windows (PowerShell)：**
 
 ```powershell
-irm https://cdn.link-ai.tech/code/cow/run.ps1 | iex
+irm https://raw.githubusercontent.com/Aqvdrt/N3Agent/master/scripts/run.ps1 | iex
 ```
 
-**Docker:**
+> 如果服务器或国内网络访问不了 `raw.githubusercontent.com`：把仓库里的 `run.sh` / `scripts/run.ps1` 放到自己的 CDN 或静态站点，再把上面 URL 换成你的地址即可（例如 `https://你的域名/n3agent/run.sh`）。脚本内部已经从 `https://github.com/Aqvdrt/N3Agent.git` 克隆本项目。
+
+**Docker（本地构建自己的镜像，不使用上游 `zhayujie/cowagent` 镜像）：**
 
 ```bash
-curl -O https://cdn.link-ai.tech/code/cow/docker-compose.yml
-docker compose up -d
+git clone https://github.com/Aqvdrt/N3Agent.git && cd N3Agent
+docker compose -f docker/docker-compose.yml up -d --build
 ```
 
-Once started, open `http://localhost:9899` to access the **Web console** — your one-stop hub to chat with the Agent, configure models, connect channels, and install skills.
+启动后打开 `http://localhost:9899` 进入 **Web 控制台**。服务器部署请查看 [project-dev-workflow.md](docs-n3/implementation/v0.2/project-dev-workflow.md) 的「服务器部署」一节：把 `~/.n3-agent/config.json` 的 `web_host` 设为 `0.0.0.0` 并设置 `web_password`，同时在防火墙/安全组放行 `9899`（推荐前面再加 Nginx/Caddy HTTPS 反向代理）。
 
-> Deploying on a server? Set `web_host` to `0.0.0.0` in `config.json` to make the console reachable from outside, and set `web_password` to protect it. Don't forget to open port `9899` in your firewall or security group.
-
-> 📖 Detailed guides: [One-click Source Install](https://docs.cowagent.ai/guide/quick-start) · [Install from Source](https://docs.cowagent.ai/guide/manual-install) · [Upgrade](https://docs.cowagent.ai/guide/upgrade)
-
-After installation, manage the service with the [cow CLI](https://docs.cowagent.ai/cli/index):
+安装完成后用 `n3-agent` CLI 管理服务：
 
 ```bash
-cow start | stop | restart        # service control
-cow status | logs                  # status and logs
-cow update                         # pull latest code and restart
-cow skill install <name>           # install a skill
-cow install-browser                # install browser automation
-cow pair                           # generate a pairing code to connect a phone or other device
+n3-agent start | stop | restart   # 服务控制
+n3-agent status | logs            # 状态与日志
+n3-agent update                   # 拉取 Aqvdrt/N3Agent 最新代码并重启
+n3-agent skill install <name>     # 安装技能
+n3-agent install-browser          # 安装浏览器自动化
+n3-agent pair                     # 生成配对码，连接手机或其他设备
 ```
 
 ### Desktop Client

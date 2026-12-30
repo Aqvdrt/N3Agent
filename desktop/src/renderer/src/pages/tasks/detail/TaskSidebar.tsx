@@ -15,7 +15,7 @@ import { speakerName, type Speaker } from './TranscriptItems'
 import type { BoardTask, BoardTaskDetail, TaskTargetRef } from '../../../taskTypes'
 
 // A new task reports where the last one did (read by the create dialog).
-const TARGET_STORE = 'cow_task_target'
+const TARGET_STORE = 'n3agent_task_target'
 
 const targetKey = (target: TaskTargetRef | null): string =>
   target && target.receiver ? `${target.instance_id || ''}\n${target.receiver}` : ''

@@ -16,7 +16,7 @@ describe('splitFilePaths', () => {
       '，长图在 ',
       {path: 'websites/a.png'},
     ]);
-    expect(splitFilePaths('see ~/cow/报告.md')).toEqual(['see ', {path: '~/cow/报告.md'}]);
+    expect(splitFilePaths('see ~/n3-agent/报告.md')).toEqual(['see ', {path: '~/n3-agent/报告.md'}]);
   });
 
   it.each([

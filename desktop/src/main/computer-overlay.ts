@@ -67,7 +67,7 @@ async function follow(backend: Backend): Promise<void> {
     try {
       const res = await fetch(
         `http://127.0.0.1:${backend.getPort()}/api/computer/activity?since=${since}&wait=${POLL_WAIT_S}`,
-        { headers: { 'X-Cow-Desktop-Token': backend.getToken() }, signal: AbortSignal.timeout((POLL_WAIT_S + 10) * 1000) },
+        { headers: { 'X-N3Agent-Desktop-Token': backend.getToken() }, signal: AbortSignal.timeout((POLL_WAIT_S + 10) * 1000) },
       )
       if (!res.ok) {
         hide()
@@ -92,7 +92,7 @@ async function stop(backend: Backend): Promise<void> {
   try {
     await fetch(`http://127.0.0.1:${backend.getPort()}/api/computer/stop`, {
       method: 'POST',
-      headers: { 'X-Cow-Desktop-Token': backend.getToken() },
+      headers: { 'X-N3Agent-Desktop-Token': backend.getToken() },
     })
   } catch {
     // The backend is gone, and with it the run.

@@ -80,7 +80,7 @@ jobs:
           pip install -r /tmp/requirements-win7.txt
           pip install pyinstaller
           # Run from repo root so the spec's relative datas resolve correctly.
-          pyinstaller desktop/build/cowagent-backend.spec \
+          pyinstaller desktop/build/n3agent-backend.spec \
             --noconfirm \
             --distpath desktop/build/dist \
             --workpath desktop/build/build-work
@@ -155,7 +155,7 @@ jobs:
           SIGNTOOL_ACCESS_KEY: ${{ secrets.SIGNTOOL_ACCESS_KEY }}
           SIGNTOOL_ACCESS_SECRET: ${{ secrets.SIGNTOOL_ACCESS_SECRET }}
           SIGNTOOL_CERT_CODE: ${{ secrets.SIGNTOOL_CERT_CODE }}
-          COW_SIGN_DRY_RUN: ${{ vars.COW_SIGN_DRY_RUN }}
+          N3AGENT_SIGN_DRY_RUN: ${{ vars.N3AGENT_SIGN_DRY_RUN }}
         run: |
           node node_modules/electron-builder/cli.js --win --x64 \
             --config electron-builder.win.js \

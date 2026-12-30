@@ -84,3 +84,6 @@ docker/agent-mail-data/
 # Evaluation datasets and outputs
 eval/.data/
 eval/output/
+
+# N3 data migration intermediate files (personal data, never commit)
+migration-data/

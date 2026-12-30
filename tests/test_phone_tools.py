@@ -120,10 +120,10 @@ def test_phone_tools_load_on_mobile_only(monkeypatch):
 
     from agent.tools.bash.bash import Bash
 
-    monkeypatch.delenv("COW_DEPLOYMENT", raising=False)
+    monkeypatch.delenv("N3AGENT_DEPLOYMENT", raising=False)
     assert not _available_here("phone_open", PhoneOpen)
     assert _available_here("bash", Bash)
-    monkeypatch.setenv("COW_DEPLOYMENT", "mobile")
+    monkeypatch.setenv("N3AGENT_DEPLOYMENT", "mobile")
     assert _available_here("phone_location", PhoneLocation)
     assert not _available_here("bash", Bash)
 
@@ -202,10 +202,10 @@ def test_picked_photos_land_in_the_workspace(phone, tmp_path):
 def test_phone_offers_no_full_access(monkeypatch):
     from agent.permission.policy import available_modes, normalize_mode
 
-    monkeypatch.delenv("COW_DEPLOYMENT", raising=False)
+    monkeypatch.delenv("N3AGENT_DEPLOYMENT", raising=False)
     assert "full-access" in available_modes()
     assert normalize_mode("full-access") == "full-access"
-    monkeypatch.setenv("COW_DEPLOYMENT", "mobile")
+    monkeypatch.setenv("N3AGENT_DEPLOYMENT", "mobile")
     assert available_modes() == ("read-only", "workspace-write")
     assert normalize_mode("full-access") == "workspace-write"
     assert normalize_mode(None) == "workspace-write"

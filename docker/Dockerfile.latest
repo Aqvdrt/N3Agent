@@ -75,7 +75,7 @@ RUN apt-get update \
         && python -m playwright install --only-shell chromium; \
     fi \
     && rm -rf /var/lib/apt/lists/* \
-    && mkdir -p /home/agent/cow \
+    && mkdir -p /home/agent/n3-agent \
     && groupadd -r -g 999 agent \
     && useradd -r -u 999 -g agent -s /bin/bash -d /home/agent agent \
     && chown -R agent:agent /home/agent ${BUILD_PREFIX} /usr/local/lib

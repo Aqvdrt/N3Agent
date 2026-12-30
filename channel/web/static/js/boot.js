@@ -12,7 +12,7 @@ requestAuthGatedStart(() => {
             appConfig = data;
             updateLogRevealButton();
             instanceNoteDevice(data.device);
-            const title = data.title || 'CowAgent';
+            const title = data.title || 'N3Agent';
             document.getElementById('welcome-title').textContent = title;
             initConfigView(data);
         }

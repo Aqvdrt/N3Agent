@@ -25,7 +25,7 @@ API_KEY_REGISTRY = {
     "BOCHA_API_KEY": "博查 AI 搜索 API 密钥 ",
 }
 
-# Every writer of ~/.cow/.env reads the whole file, changes a few keys and writes
+# Every writer of ~/.n3-agent/.env reads the whole file, changes a few keys and writes
 # it back, so two of them overlapping would drop each other's changes. Agents
 # start up concurrently, so the startup sync is one of those writers.
 ENV_FILE_LOCK = threading.Lock()
@@ -75,8 +75,8 @@ class EnvConfig(BaseTool):
     
     def __init__(self, config: dict = None):
         self.config = config or {}
-        # Store env config in ~/.cow directory (outside workspace for security)
-        self.env_dir = expand_path("~/.cow")
+        # Store env config in ~/.n3-agent directory (outside workspace for security)
+        self.env_dir = expand_path("~/.n3-agent")
         self.env_path = os.path.join(self.env_dir, '.env')
         self.agent_bridge = self.config.get("agent_bridge")  # Reference to AgentBridge for hot reload
         # Don't create .env file in __init__ to avoid issues during tool discovery
@@ -84,7 +84,7 @@ class EnvConfig(BaseTool):
     
     def _ensure_env_file(self):
         """Ensure the .env file exists"""
-        # Create ~/.cow directory if it doesn't exist
+        # Create ~/.n3-agent directory if it doesn't exist
         os.makedirs(self.env_dir, exist_ok=True)
         
         if not os.path.exists(self.env_path):
@@ -121,7 +121,7 @@ class EnvConfig(BaseTool):
     def _restrict_to_owner(self) -> None:
         """Keep the credentials file readable by its owner only.
 
-        ~/.cow also holds mcp_oauth.json, which is written 0o600 for the same
+        ~/.n3-agent also holds mcp_oauth.json, which is written 0o600 for the same
         reason; the mode is best-effort because Windows has no equivalent.
         """
         try:

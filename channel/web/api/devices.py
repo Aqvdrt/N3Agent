@@ -120,8 +120,8 @@ def describe_client(info=None) -> Tuple[str, str, str]:
     system = next((label for key, label in _SYSTEMS if key in ua), "")
     # Electron puts the app's product name in its User-Agent; other Electron
     # apps with a built-in browser are just browsers here.
-    if "Electron/" in ua and "CowAgent/" in ua:
-        guess = f"CowAgent Desktop · {system}" if system else "CowAgent Desktop"
+    if "Electron/" in ua and "N3Agent/" in ua:
+        guess = f"N3Agent Desktop · {system}" if system else "N3Agent Desktop"
         return name or guess, platform or "desktop", version
     if browser:
         guess = f"{browser} · {system}" if system else browser
@@ -141,7 +141,7 @@ def request_client_type(named=None) -> str:
     device = devices.verify(_current_device_token())
     if device and device.get("platform") not in (None, "", "other"):
         return device["platform"]
-    if web.ctx.env.get("HTTP_X_COW_DESKTOP_TOKEN"):
+    if web.ctx.env.get("HTTP_X_N3AGENT_DESKTOP_TOKEN"):
         return "desktop"
     return describe_client()[1]
 
@@ -159,7 +159,7 @@ def issue_password_device(info=None) -> str:
 
 class WellKnownHandler:
     """What this server is, before any credential: lets a client tell a
-    CowAgent instance from whatever else answers at an address."""
+    N3Agent instance from whatever else answers at an address."""
 
     def GET(self):
         return _json({
@@ -237,7 +237,7 @@ class AuthPairHandler:
             return _error("The code is wrong or has expired", "invalid_code")
         _pair_limiter.succeeded("pair", client)
         name, platform, version = describe_client(data.get("device"))
-        # Another CowAgent joining this one's asset sync: its token may sync
+        # Another N3Agent joining this one's asset sync: its token may sync
         # and nothing else.
         scope = "sync" if data.get("scope") == "sync" else ""
         if scope:

@@ -135,7 +135,7 @@ def _reload_agent_runtime(service, changed_agent_ids=None) -> None:
     # Reconcile schedulers against what is already running, rather than
     # stopping and recreating the whole set.
     from agent.tools.scheduler.integration import init_scheduler, stop_scheduler
-    # An external engine runs its own turns; CowAgent's scheduler has nothing to run there.
+    # An external engine runs its own turns; N3Agent's scheduler has nothing to run there.
     live_ids = {p.id for p in registry.list(include_disabled=False) if not p.is_external}
     previously = set(agent_bridge.scheduler_agent_ids)
 
@@ -166,14 +166,14 @@ _ENGINE_ACTIONS = ("list_engines", "check_engine", "install_engine", "engine_job
 
 
 def _engines_supported() -> bool:
-    """External engines are programs CowAgent starts; the phone's kernel can't
-    start any, so there an Agent can only run on CowAgent itself."""
+    """External engines are programs N3Agent starts; the phone's kernel can't
+    start any, so there an Agent can only run on N3Agent itself."""
     from common.deployment import is_mobile
 
     return not is_mobile()
 
 
-_ENGINES_UNSUPPORTED = "External engines need CowAgent on a computer; this device cannot start them"
+_ENGINES_UNSUPPORTED = "External engines need N3Agent on a computer; this device cannot start them"
 
 
 def _engine_action(action: str, body: dict, service) -> dict:
@@ -253,7 +253,7 @@ class AgentsHandler:
             action = body.get("action")
             service = _agent_admin_service()
             revision = body.get("revision") or None
-            # Moving an Agent back to CowAgent (engine: null) stays possible.
+            # Moving an Agent back to N3Agent (engine: null) stays possible.
             wants_engine = action in _ENGINE_ACTIONS or (action in ("create", "update") and body.get("engine"))
             if wants_engine and not _engines_supported():
                 return json.dumps({"status": "error", "message": _ENGINES_UNSUPPORTED}, ensure_ascii=False)

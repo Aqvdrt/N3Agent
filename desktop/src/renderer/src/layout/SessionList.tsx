@@ -32,7 +32,7 @@ import NewChatMenu from '../components/NewChatMenu'
 import AgentAvatar from '../components/AgentAvatar'
 import { Modal, Btn, TextInput } from '../pages/settings/primitives'
 
-const COLLAPSED_KEY = 'cow_collapsed_projects'
+const COLLAPSED_KEY = 'n3agent_collapsed_projects'
 // Window width kept for the expanded nav rail and a usable chat column.
 const SESSIONS_RESERVED_WIDTH = 640
 

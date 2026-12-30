@@ -43,7 +43,7 @@ const QUICK_POLL_MS = 1000
 const HISTORY_PAGE = 100
 const WIDE_PX = 900
 // Shared with the web console's task page.
-const SIDE_HIDDEN_KEY = 'cow_task_side_hidden'
+const SIDE_HIDDEN_KEY = 'n3agent_task_side_hidden'
 
 const BACK_LABEL: Record<string, string> = { tasks: 'task_page_back_schedules', records: 'task_page_back_records' }
 

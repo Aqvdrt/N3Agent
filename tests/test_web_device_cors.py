@@ -28,7 +28,7 @@ def server(tmp_path, monkeypatch):
     from channel.web.core import _common, devices, pairing
     from channel.web.core.request_guard import guard_requests
 
-    monkeypatch.setenv("COW_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("N3AGENT_DATA_DIR", str(tmp_path))
     monkeypatch.setitem(config.conf(), "web_password", PASSWORD)
     monkeypatch.setitem(config.conf(), "web_public_url", "")
     monkeypatch.setattr(_common, "_SECRETS", {})

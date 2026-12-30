@@ -729,7 +729,7 @@ class ModelsHandler:
         "minimax":   [const.MINIMAX_M3_1_FLASH, const.MINIMAX_M4, const.MINIMAX_M3],
         # MiMo 原生全模态模型：v2.6-pro / v2.6-flash 支持图像/音频/视频输入
         "mimo":      [const.MIMO_V2_6_PRO, const.MIMO_V2_6_FLASH],
-        # Multimodal models of the CowAgent API; the first is the auto pick.
+        # Multimodal models of the N3Agent API; the first is the auto pick.
         "cowagent":  [
             "deepseek-v4.1-flash",
             "MiniMax-M3.1-Flash",
@@ -1262,7 +1262,7 @@ class ModelsHandler:
         if is_real_key(local_config.get("open_ai_api_key", "")):
             return {"provider": "openai", "model": const.GPT_55}
 
-        # 5. CowAgent with its own default vision model
+        # 5. N3Agent with its own default vision model
         if is_real_key(local_config.get("cowagent_api_key", "")):
             return {"provider": "cowagent", "model": cls._VISION_PROVIDER_MODELS["cowagent"][0]}
 
@@ -2061,7 +2061,7 @@ class ModelsHandler:
 
     @staticmethod
     def _default_base(provider_id: str, meta: dict) -> str:
-        # CowAgent keeps "" on purpose: it then follows the UI language to
+        # N3Agent keeps "" on purpose: it then follows the UI language to
         # pick its China or global site.
         if provider_id == "cowagent":
             return ""

@@ -9,8 +9,8 @@ import type {ModelsState, ProviderEntry} from '../protocol/resources';
 import {radius} from '../theme/palette';
 import {makeStyles, useTheme} from '../theme/theme';
 import {AvoidKeyboard, useRevealFocused} from './AvoidKeyboard';
-import {CowAgentServicePanel} from './CowAgentServicePanel';
-import {useCowAgentSignIn} from './CowAgentSignIn';
+import {N3AgentServicePanel} from './N3AgentServicePanel';
+import {useN3AgentSignIn} from './N3AgentSignIn';
 import {PickerSheet} from './forms';
 import {Icon} from './Icon';
 import {Logo} from './Logo';
@@ -24,7 +24,7 @@ const TOTAL_STEPS = 2;
 const COWAGENT_PROVIDER_ID = 'cowagent';
 const CUSTOM_MODEL = '\u0000custom';
 
-/** Chat providers set up with a key, the CowAgent model service first. */
+/** Chat providers set up with a key, the N3Agent model service first. */
 const chatProviders = ({providers, capabilities}: ModelsState) =>
   providers
     .filter(p => !p.is_custom && !!p.api_key_field && (capabilities.chat?.providers?.includes(p.id) ?? true))
@@ -41,7 +41,7 @@ function initialBase(p: ProviderEntry): string {
 
 /**
  * First-run setup while chat has no usable model, as on the web console: pick
- * a provider (the CowAgent model service is preselected and signs in through
+ * a provider (the N3Agent model service is preselected and signs in through
  * the browser), then an optional look at the assistant. Every step can be
  * skipped; the chat page's setup card stays.
  */
@@ -69,7 +69,7 @@ export function OnboardingGuide({agentId, onDone}: {agentId?: string; onDone: ()
   const typedModel = customModel || (!!provider && !models.length);
   const presets = (provider?.api_base_field && provider.api_base_presets) || [];
   const keysUrl = presets.find(p => p.value === apiBase.trim())?.keys_url;
-  // A CowAgent key saved before (e.g. in config.json) goes straight to the fields.
+  // A N3Agent key saved before (e.g. in config.json) goes straight to the fields.
   const signIn = providerId === COWAGENT_PROVIDER_ID && !provider?.configured;
   const onSignIn = signIn && !manualKey;
   const fields = !!provider && !onSignIn;
@@ -109,7 +109,7 @@ export function OnboardingGuide({agentId, onDone}: {agentId?: string; onDone: ()
   }, []);
 
   // Fresh provider data first, so going back to step 1 shows the saved key rather than the sign-in.
-  const login = useCowAgentSignIn(
+  const login = useN3AgentSignIn(
     () => {
       load().then(
         list => fillProvider(list.find(p => p.id === COWAGENT_PROVIDER_ID)),
@@ -146,7 +146,7 @@ export function OnboardingGuide({agentId, onDone}: {agentId?: string; onDone: ()
   const modelReady = fields && (!!apiKey.trim() || !!provider?.configured) && !!model.trim();
   const canNext = step === 2 || modelReady;
   const busy = saving || persona.saving;
-  // On the CowAgent sign-in, the browser approval moves on by itself.
+  // On the N3Agent sign-in, the browser approval moves on by itself.
   const showNext = step === 2 || !onSignIn;
 
   const saveModel = async () => {
@@ -240,7 +240,7 @@ export function OnboardingGuide({agentId, onDone}: {agentId?: string; onDone: ()
                   {onSignIn && (
                     <>
                       <View style={styles.card}>
-                        <CowAgentServicePanel active login={login} />
+                        <N3AgentServicePanel active login={login} />
                       </View>
                       <Pressable
                         accessibilityRole="button"

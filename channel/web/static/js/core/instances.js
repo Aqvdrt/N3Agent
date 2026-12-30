@@ -1,4 +1,4 @@
-/* Other CowAgent devices this browser can switch the console to.
+/* Other N3Agent devices this browser can switch the console to.
 
    The console page always comes from the device that served it; switching to
    another device routes its backend calls there through /instance-sw.js,
@@ -9,18 +9,18 @@
    declarations run at load time. boot.js calls instanceBoot() before
    anything talks to the backend. */
 
-const INSTANCES_KEY = 'cow_instances';
-const INSTANCE_LOCAL_KEY = 'cow_local_device';
-const INSTANCE_SWITCHER_KEY = 'cow_device_switcher';
+const INSTANCES_KEY = 'n3agent_instances';
+const INSTANCE_LOCAL_KEY = 'n3agent_local_device';
+const INSTANCE_SWITCHER_KEY = 'n3agent_device_switcher';
 const INSTANCE_WORKER = '/instance-sw.js';
-const INSTANCE_CACHE = 'cow-instance';
-const INSTANCE_CACHE_KEY = '/__cow_instance__';
-const INSTANCE_RELOAD_FLAG = 'cow_instance_reload';
+const INSTANCE_CACHE = 'n3agent-instance';
+const INSTANCE_CACHE_KEY = '/__n3agent_instance__';
+const INSTANCE_RELOAD_FLAG = 'n3agent_instance_reload';
 // What the console remembers about the data of the device it talks to.
 // Each device keeps its own copy, so switching back lands where it was.
-const INSTANCE_SCOPED_KEYS = ['cow_active_agent', 'cow_default_agent', 'cow_memory_agent', 'cow_knowledge_agent',
-    'cow_menu_cache', 'cow_collapsed_projects', 'cow_notified_run_ids', 'cow_manual_run_origin', 'cow_message_queues'];
-const INSTANCE_SCOPED_PREFIXES = ['cow_session_id'];
+const INSTANCE_SCOPED_KEYS = ['n3agent_active_agent', 'n3agent_default_agent', 'n3agent_memory_agent', 'n3agent_knowledge_agent',
+    'n3agent_menu_cache', 'n3agent_collapsed_projects', 'n3agent_notified_run_ids', 'n3agent_manual_run_origin', 'n3agent_message_queues'];
+const INSTANCE_SCOPED_PREFIXES = ['n3agent_session_id'];
 
 const instanceStatus = {};   // id -> 'checking' | 'online' | 'offline' | 'other'
 let instanceMenuOpen = false;
@@ -232,8 +232,8 @@ function _instanceSwapScoped(fromId, toId) {
     }
     const saved = {};
     keys.forEach(key => { saved[key] = localStorage.getItem(key); localStorage.removeItem(key); });
-    localStorage.setItem(`cow_instance_state:${fromId || 'local'}`, JSON.stringify(saved));
-    const stash = `cow_instance_state:${toId || 'local'}`;
+    localStorage.setItem(`n3agent_instance_state:${fromId || 'local'}`, JSON.stringify(saved));
+    const stash = `n3agent_instance_state:${toId || 'local'}`;
     try {
         const restore = JSON.parse(localStorage.getItem(stash) || '{}');
         Object.keys(restore).forEach(key => localStorage.setItem(key, restore[key]));
@@ -265,12 +265,12 @@ function forgetInstance(id) {
     const state = _instancesRead();
     const item = state.items.find(i => i.id === id);
     if (!item) return;
-    localStorage.removeItem(`cow_instance_state:${id}`);
+    localStorage.removeItem(`n3agent_instance_state:${id}`);
     state.items = state.items.filter(i => i.id !== id);
     delete instanceStatus[id];
     if (state.active === id) {
         _instanceSwapScoped(id, '');
-        localStorage.removeItem(`cow_instance_state:${id}`);
+        localStorage.removeItem(`n3agent_instance_state:${id}`);
         state.active = '';
         _instancesWrite(state);
         _instanceUnroute().finally(() => location.reload());

@@ -6,11 +6,11 @@ from typing import Dict, Optional
 from config import SERVICE_WORKSPACE_ENV
 
 _HEADER_TO_ENV = {
-    "X-Agent-Run-Id": "COW_AGENT_RUN_ID",
-    "X-Client-Source": "COW_CLIENT_SOURCE",
-    "X-Client-OS": "COW_CLIENT_OS",
-    "X-Client-Version": "COW_CLIENT_VERSION",
-    "X-Deployment-Id": "COW_DEPLOYMENT_ID",
+    "X-Agent-Run-Id": "N3AGENT_AGENT_RUN_ID",
+    "X-Client-Source": "N3AGENT_CLIENT_SOURCE",
+    "X-Client-OS": "N3AGENT_CLIENT_OS",
+    "X-Client-Version": "N3AGENT_CLIENT_VERSION",
+    "X-Deployment-Id": "N3AGENT_DEPLOYMENT_ID",
 }
 
 

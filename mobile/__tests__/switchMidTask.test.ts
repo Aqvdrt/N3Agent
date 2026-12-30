@@ -29,7 +29,7 @@ const remote: ServerProfile = {
   wsUrl: null,
   instanceId: 'dev_blog',
 };
-const REMOTE_TOKEN = 'cowd.d_1.secret';
+const REMOTE_TOKEN = 'n3d.d_1.secret';
 const LOCAL_TOKEN = 'local-token';
 
 const fetchMock = jest.fn();

@@ -23,7 +23,7 @@ SYNCED_KEYS = {
 
 
 def _env_file() -> str:
-    return os.path.join(expand_path("~/.cow"), ".env")
+    return os.path.join(expand_path("~/.n3-agent"), ".env")
 
 
 def _clean(value) -> str:

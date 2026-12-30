@@ -29,7 +29,7 @@ const KNOWLEDGE_IMPORT_MAX_TOTAL_SIZE = 200 * 1024 * 1024;
 // Which Agent's knowledge base the page is viewing. Persisted like the memory
 // page's selector so a refresh keeps the last choice. An Agent on "shared" mode
 // resolves to the shared base on the backend, so this simply scopes the view.
-let knowledgeAgentId = localStorage.getItem('cow_knowledge_agent') || '';
+let knowledgeAgentId = localStorage.getItem('n3agent_knowledge_agent') || '';
 
 function viewingKnowledgeAgentId() {
     return knowledgeAgentId || activeAgentId || defaultAgentId;
@@ -57,7 +57,7 @@ function selectKnowledgeAgent(agentId) {
     // Another Agent's base replaces the open document, edit and all.
     if (!knowledgeEditor.guard(() => selectKnowledgeAgent(agentId))) return;
     knowledgeAgentId = agentId;
-    localStorage.setItem('cow_knowledge_agent', agentId);
+    localStorage.setItem('n3agent_knowledge_agent', agentId);
     loadKnowledgeView();
 }
 
@@ -244,7 +244,7 @@ function loadKnowledgeView(targetPath) {
     _knowledgeState = state;
     if (knowledgeAgentId && agentCatalog.length && !agentCatalog.some(a => a.id === knowledgeAgentId)) {
         knowledgeAgentId = '';
-        localStorage.removeItem('cow_knowledge_agent');
+        localStorage.removeItem('n3agent_knowledge_agent');
     }
     _resetKnowledgeDocument();
     _knowledgeGraphLoaded = false;

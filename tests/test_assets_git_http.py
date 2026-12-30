@@ -19,8 +19,8 @@ from agent.assets.service import MODE_HUB, AssetService  # noqa: E402
 from agent.assets.sync import Remote, SyncError, sync_round  # noqa: E402
 from channel.web.api import assets as assets_api  # noqa: E402
 
-TOKEN = "cowd.d_abc.secret"
-OTHER = "cowd.d_xyz.secret"
+TOKEN = "n3d.d_abc.secret"
+OTHER = "n3d.d_xyz.secret"
 
 
 class _Quiet(WSGIRequestHandler):
@@ -57,7 +57,7 @@ def server(tmp_path, monkeypatch):
             return {"id": "d_abc", "name": "laptop", "scope": "sync"}
         if token == OTHER:
             return {"id": "d_xyz", "name": "phone", "scope": "sync"}
-        if token == "cowd.d_console.secret":
+        if token == "n3d.d_console.secret":
             return {"id": "d_console", "name": "browser", "scope": ""}
         return None
 
@@ -146,7 +146,7 @@ def test_the_main_device_turns_one_away(tmp_path, server, monkeypatch):
     assert e.value.reason == "not_found"
 
 
-@pytest.mark.parametrize("token", ["", "wrong", "cowd.d_console.secret"])
+@pytest.mark.parametrize("token", ["", "wrong", "n3d.d_console.secret"])
 def test_only_sync_tokens_get_in(tmp_path, server, token):
     url, _ = server
     a = _repo(tmp_path, "laptop")

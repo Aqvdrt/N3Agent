@@ -1,4 +1,4 @@
-"""cow install-browser - Install Playwright + Chromium for the browser tool."""
+"""n3-agent install-browser - Install Playwright + Chromium for the browser tool."""
 
 import os
 import sys
@@ -224,7 +224,7 @@ def run_install_browser(
     """
     Install Playwright Python package, optional Linux deps, and Chromium.
 
-    Reused by ``cow install-browser`` CLI and chat ``/install-browser``.
+    Reused by ``n3-agent install-browser`` CLI and chat ``/install-browser``.
 
     Args:
         stream: Optional callback ``(message, fg)`` for each line. ``fg`` is
@@ -238,8 +238,8 @@ def run_install_browser(
     from cli.utils import get_cli_language
 
     # Import `common` only after get_cli_language() runs ensure_sys_path(),
-    # so it works when `cow` is invoked from outside the project directory.
-    get_cli_language()  # resolve cow_lang so i18n.t reflects config
+    # so it works when `n3-agent` is invoked from outside the project directory.
+    get_cli_language()  # resolve n3agent_lang so i18n.t reflects config
     from common import i18n
     _t = i18n.t
 

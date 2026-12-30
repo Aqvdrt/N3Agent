@@ -1182,7 +1182,7 @@ function toggleChannelTeam(iid, agentId) {
     if (i === -1) team.push(agentId);       // append: order = pick order
     else team.splice(i, 1);                 // remove; if it was owner, next becomes owner
     // An Agent on an external engine can answer in the team but not own the
-    // channel: the first CowAgent pick leads, or the default Agent when none.
+    // channel: the first N3Agent pick leads, or the default Agent when none.
     const lead = team.findIndex(id => !(findAgent(id) || {}).engine);
     if (lead > 0) team.unshift(team.splice(lead, 1)[0]);
     _channelTeam[iid] = team;

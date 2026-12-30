@@ -2494,7 +2494,7 @@ class AgentBridge:
                 except Exception:
                     pass
 
-            # Post-message hot-reload: detect edits to ~/cow/mcp.json and
+            # Post-message hot-reload: detect edits to ~/n3-agent/mcp.json and
             # sync any new/removed MCP tools into the live agent in the
             # background. Off the critical path so user latency is unaffected;
             # changes take effect on the user's next message.

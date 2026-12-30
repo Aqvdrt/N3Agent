@@ -88,10 +88,10 @@ class TaskStore:
         Initialize task store
         
         Args:
-            store_path: Path to tasks.json file. Defaults to ~/cow/scheduler/tasks.json
+            store_path: Path to tasks.json file. Defaults to ~/n3-agent/scheduler/tasks.json
         """
         if store_path is None:
-            # Default to ~/cow/scheduler/tasks.json
+            # Default to ~/n3-agent/scheduler/tasks.json
             home = expand_path("~")
             store_path = os.path.join(home, "cow", "scheduler", "tasks.json")
         

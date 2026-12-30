@@ -27,7 +27,7 @@ def publish_dir(tmp_path, monkeypatch):
 
 
 def _copies(pub):
-    send_dir = pub / publish.COW_SEND_WEB_SUBDIR
+    send_dir = pub / publish.N3AGENT_SEND_WEB_SUBDIR
     return sorted(p.name for p in send_dir.iterdir()) if send_dir.exists() else []
 
 
@@ -39,7 +39,7 @@ def test_sending_the_same_file_again_reuses_its_copy(tmp_path, publish_dir):
     second = publish.copy_send_file(str(src), str(tmp_path))
 
     assert first == second
-    assert first.startswith(f"{BASE}/{publish.COW_SEND_WEB_SUBDIR}/")
+    assert first.startswith(f"{BASE}/{publish.N3AGENT_SEND_WEB_SUBDIR}/")
     assert first.endswith(".pdf")
     assert len(_copies(publish_dir)) == 1
 
@@ -52,7 +52,7 @@ def test_an_edited_file_gets_a_new_copy_and_the_old_one_stays(tmp_path, publish_
     second = publish.copy_send_file(str(src), str(tmp_path))
 
     assert first != second
-    old = publish_dir / publish.COW_SEND_WEB_SUBDIR / first.rsplit("/", 1)[1]
+    old = publish_dir / publish.N3AGENT_SEND_WEB_SUBDIR / first.rsplit("/", 1)[1]
     assert old.read_bytes() == b"v1"
     assert len(_copies(publish_dir)) == 2
 
@@ -152,7 +152,7 @@ def test_the_prompt_rules_need_no_optional_packages(tmp_path):
         "lines = _build_publish_section(sys.argv[1])\n"
         "assert any('https://files.example.com' in line for line in lines), lines\n"
     )
-    env = dict(os.environ, COW_DATA_DIR=str(tmp_path))
+    env = dict(os.environ, N3AGENT_DATA_DIR=str(tmp_path))
     result = subprocess.run(
         [sys.executable, "-c", code, str(tmp_path)],
         cwd=ROOT, env=env, capture_output=True, text=True, timeout=120,

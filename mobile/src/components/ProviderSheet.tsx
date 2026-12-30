@@ -8,8 +8,8 @@ import type {CatalogModel, ProviderEntry} from '../protocol/resources';
 import {describeConnectError} from '../store/serverStore';
 import {radius} from '../theme/palette';
 import {makeStyles, useTheme} from '../theme/theme';
-import {CowAgentServicePanel} from './CowAgentServicePanel';
-import {useCowAgentSignIn} from './CowAgentSignIn';
+import {N3AgentServicePanel} from './N3AgentServicePanel';
+import {useN3AgentSignIn} from './N3AgentSignIn';
 import {Icon} from './Icon';
 import {labelText} from './ModelPicker';
 import {ActionButton, MONO} from './settings';
@@ -61,18 +61,18 @@ function Field({
   );
 }
 
-/** Quick setup for the CowAgent model service: approve in the browser and the key is saved. */
-function CowAgentQuickSetup({
+/** Quick setup for the N3Agent model service: approve in the browser and the key is saved. */
+function N3AgentQuickSetup({
   login,
   onManual,
 }: {
-  login: ReturnType<typeof useCowAgentSignIn>;
+  login: ReturnType<typeof useN3AgentSignIn>;
   onManual: () => void;
 }) {
   const styles = useStyles();
   return (
     <>
-      <CowAgentServicePanel active login={login} />
+      <N3AgentServicePanel active login={login} />
       <Pressable
         accessibilityRole="button"
         hitSlop={8}
@@ -124,10 +124,10 @@ export function ProviderSheet({
     }
   }, [provider]);
 
-  // Not set up yet, the CowAgent model service starts on its quick setup, as on the web console.
+  // Not set up yet, the N3Agent model service starts on its quick setup, as on the web console.
   const quick = provider?.id === COWAGENT_PROVIDER_ID && !provider.configured;
   // Held here rather than in the sheet: the sheet closes for the approval page and the sign-in carries on.
-  const login = useCowAgentSignIn(
+  const login = useN3AgentSignIn(
     () => {
       onSaved().catch(() => undefined);
     },
@@ -199,7 +199,7 @@ export function ProviderSheet({
         <View style={styles.body}>
           {!!note && <Text style={styles.note}>{note}</Text>}
           {quick && !manual ? (
-            <CowAgentQuickSetup login={login} onManual={() => setManual(true)} />
+            <N3AgentQuickSetup login={login} onManual={() => setManual(true)} />
           ) : (
             <>
               {presets.length > 0 && (

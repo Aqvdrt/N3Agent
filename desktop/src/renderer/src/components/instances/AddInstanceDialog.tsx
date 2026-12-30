@@ -7,7 +7,7 @@ import { useInstanceStore } from '../../store/instanceStore'
 import { Btn, TextInput } from '../../pages/settings/primitives'
 import { failureText } from './failure'
 
-/** Joins another CowAgent device with the address and one-time code it shows. */
+/** Joins another N3Agent device with the address and one-time code it shows. */
 const AddInstanceDialog: React.FC = () => {
   const request = useInstanceStore((s) => s.addRequest)
   const close = useInstanceStore((s) => s.closeAdd)

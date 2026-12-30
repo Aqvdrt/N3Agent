@@ -1,7 +1,7 @@
 // Deep link into one field of the basic settings: the caller names the field,
 // navigates to /settings, and BasicSettings scrolls to and highlights it once
 // the config has loaded.
-export const FOCUS_FIELD_KEY = 'cow_focus_config_field'
+export const FOCUS_FIELD_KEY = 'n3agent_focus_config_field'
 
 export const CONFIG_FIELD_MAX_TOKENS = 'cfg-max-tokens'
 export const CONFIG_FIELD_MAX_STEPS = 'cfg-max-steps'

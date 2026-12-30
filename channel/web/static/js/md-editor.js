@@ -12,12 +12,12 @@
  * rewriting the file mid-edit comes back as a conflict to overwrite or keep.
  */
 
-const MDE_MODE_KEY = 'cow_md_editor_mode';
+const MDE_MODE_KEY = 'n3agent_md_editor_mode';
 const MDE_MODES = ['edit', 'split', 'preview'];
 // Below this width two panes are too narrow to read; split shows the source.
 const MDE_SPLIT_MIN_WIDTH = 760;
 // The source pane's share of the width in split mode, set by the divider.
-const MDE_SPLIT_KEY = 'cow_md_editor_split';
+const MDE_SPLIT_KEY = 'n3agent_md_editor_split';
 const MDE_SPLIT_RANGE = [0.2, 0.8];
 
 // The open editor, or null. Holds the host's callbacks and the edit state.

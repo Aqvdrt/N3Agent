@@ -278,7 +278,7 @@ const KnowledgePage: React.FC<KnowledgePageProps> = ({ baseUrl }) => {
   const defaultAgentId = useAgentStore((s) => s.defaultAgentId)
   const agents = useAgentStore((s) => s.agents)
   const [scopeAgentId, setScopeAgentId] = useState<string>(
-    () => localStorage.getItem('cow_knowledge_agent') || ''
+    () => localStorage.getItem('n3agent_knowledge_agent') || ''
   )
   const remembered = agents.some((a) => a.id === scopeAgentId) ? scopeAgentId : ''
   const viewingAgentId = multiAgent ? remembered || defaultAgentId : ''
@@ -423,7 +423,7 @@ const KnowledgePage: React.FC<KnowledgePageProps> = ({ baseUrl }) => {
     // Another Agent's base replaces the open document, edit and all.
     if (!(await knowledgeEditor.getState().guard())) return
     setScopeAgentId(id)
-    localStorage.setItem('cow_knowledge_agent', id)
+    localStorage.setItem('n3agent_knowledge_agent', id)
   }
 
   // A save can rewrite the page's H1 - its title in the tree - and always moves

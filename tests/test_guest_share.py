@@ -32,7 +32,7 @@ from tests.sleep_stub import stub_sleep
 def guest_env(tmp_path, monkeypatch):
     data = tmp_path / "data"
     data.mkdir()
-    monkeypatch.setenv("COW_DATA_DIR", str(data))
+    monkeypatch.setenv("N3AGENT_DATA_DIR", str(data))
     monkeypatch.setitem(config.conf(), "guest_share", {})
     monkeypatch.setitem(config.conf(), "web_password", "owner-secret-pass")
     from agent.guest import runtime
@@ -125,7 +125,7 @@ def test_behind_an_auth_proxy_pages_need_a_public_address_not_a_password(guest_e
     app = _app()
     share = _create_confirmed(app, _owner_cookie(app))
     monkeypatch.setitem(config.conf(), "web_password", "")
-    monkeypatch.setenv("COW_DEPLOYMENT", "managed")
+    monkeypatch.setenv("N3AGENT_DEPLOYMENT", "managed")
     monkeypatch.setitem(config.conf(), "web_public_url", "")
     assert feature_status()["reason"] == "public_url_required"
     assert app.request(f"/share/{share['share_token']}").status.startswith("404")
@@ -762,7 +762,7 @@ def test_behind_an_auth_proxy_the_listen_address_is_hidden_and_fixed(guest_env, 
 
     monkeypatch.setattr(integrations_api, "_lan_ips", lambda: ["10.0.3.7"])
     monkeypatch.setattr(integrations_api, "_listen", {"host": "0.0.0.0", "port": 9876, "scheme": "http"})
-    monkeypatch.setenv("COW_DEPLOYMENT", "managed")
+    monkeypatch.setenv("N3AGENT_DEPLOYMENT", "managed")
     monkeypatch.setenv("WEB_PUBLIC_URL", "https://guests.example.com")
     monkeypatch.setitem(config.conf(), "web_public_url", "https://guests.example.com")
     app = _app()
@@ -797,7 +797,7 @@ def test_saving_the_listen_address_moves_the_server(guest_env, monkeypatch):
     monkeypatch.setattr(core_channel, "WebChannel", FakeChannel)
     monkeypatch.setitem(config.conf(), "web_host", "")
     monkeypatch.setitem(config.conf(), "web_port", 9876)
-    monkeypatch.delenv("COW_DESKTOP", raising=False)
+    monkeypatch.delenv("N3AGENT_DESKTOP", raising=False)
     monkeypatch.setattr(integrations_api, "_lan_ips", lambda: ["192.168.1.20"])
     monkeypatch.setattr(integrations_api, "_listen", {"host": "127.0.0.1", "port": 9876, "scheme": "http"})
     app = _app()
@@ -834,9 +834,9 @@ def test_saving_the_listen_address_moves_the_server(guest_env, monkeypatch):
         taken.listen()
         assert put({"web_port": taken.getsockname()[1]})["reason"] == "port_in_use"
     assert put({"web_port": 70000})["reason"] == "invalid_port"
-    monkeypatch.setenv("COW_DESKTOP", "1")
+    monkeypatch.setenv("N3AGENT_DESKTOP", "1")
     assert put({"web_port": 9876})["reason"] == "port_fixed"
-    monkeypatch.delenv("COW_DESKTOP")
+    monkeypatch.delenv("N3AGENT_DESKTOP")
 
     assert put({"web_host": "example.com"})["reason"] == "invalid_host"
     assert put({"web_host": "203.0.113.9"})["reason"] == "unavailable_host"
@@ -875,12 +875,12 @@ def test_the_console_stays_reachable_when_an_address_cannot_be_bound(monkeypatch
     assert server.bind_addr == ("0.0.0.0", 9899)
     assert attempts.count(("10.9.9.9", 9900)) == 1
 
-    monkeypatch.delenv("COW_DESKTOP", raising=False)
+    monkeypatch.delenv("N3AGENT_DESKTOP", raising=False)
     monkeypatch.setattr(integrations_api, "can_bind", lambda host, port: host != "10.9.9.9")
     assert channel._can_fall_back("10.9.9.9") is True
     assert channel._can_fall_back("0.0.0.0") is False
     assert channel._can_fall_back("127.0.0.1") is False
-    monkeypatch.setenv("COW_DESKTOP", "1")
+    monkeypatch.setenv("N3AGENT_DESKTOP", "1")
     assert channel._can_fall_back("0.0.0.0") is True
 
 

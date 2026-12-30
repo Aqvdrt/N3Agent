@@ -1674,7 +1674,7 @@ let _skillReadSeq = 0;
 // Whether the file list is showing at all. Remembered across sessions: someone
 // who reads skills on a narrow window should not have to fold it away again on
 // every visit.
-const SKILL_FILES_PANEL_KEY = 'cow_skill_files_panel';
+const SKILL_FILES_PANEL_KEY = 'n3agent_skill_files_panel';
 let _skillFilesPanelOpen = localStorage.getItem(SKILL_FILES_PANEL_KEY) !== '0';
 
 /**

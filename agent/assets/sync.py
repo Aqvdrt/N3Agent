@@ -1,7 +1,7 @@
 """Bringing two devices' asset histories together.
 
 The remote only stores versions; every merge happens here, on the device.
-That lets the remote be another CowAgent (``/api/assets/git``) or any git
+That lets the remote be another N3Agent (``/api/assets/git``) or any git
 host, and it never needs to read the files.
 
 One round: record local edits, fetch the remote, then fast-forward, push,

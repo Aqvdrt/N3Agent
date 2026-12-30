@@ -1,6 +1,5 @@
 import { app, BrowserWindow } from 'electron'
 import fs from 'fs'
-import os from 'os'
 import path from 'path'
 // electron-updater is CommonJS: its members live on module.exports, with no
 // meaningful default export. Under module=commonjs + esModuleInterop, a named
@@ -25,39 +24,17 @@ export type UpdateStatus =
 
 let getWindow: () => BrowserWindow | null = () => null
 
-// Legacy Windows (7/8/8.1) runs the separate Electron-22 build, which must
-// update to OTHER legacy builds — never the standard build (Electron 33 won't
-// launch on Win7). The update Function serves that build under /update/legacy/.
-// We detect the old OS at runtime (os.release() reports the Windows NT version:
-// 6.1 = Win7, 6.2/6.3 = Win8/8.1, 10.x = Win10/11) rather than via a build
-// flag, so the same source serves the right feed on whatever it runs on.
-function isLegacyWindows(): boolean {
-  if (process.platform !== 'win32') return false
-  const major = Number((os.release() || '').split('.')[0])
-  // NT 6.x = Win7/8/8.1; NT 10.x = Win10/11. Old = major < 10.
-  return Number.isFinite(major) && major < 10
-}
-
-// A bundled app-config may point the updater at a different feed origin. When
-// set, that single URL is used as-is (no China/R2 dual-origin switching, which
-// is specific to the default build's infrastructure). Absent -> default feed.
+// 内置 app-config（resources/app-config.json）可通过 updateFeedUrl 指定自有更新源。
+// 未配置时默认关闭更新检查，绝不访问上游 CowAgent 的更新源。
 const CONFIGURED_FEED = (loadAppConfig()?.updateFeedUrl || '').trim()
 
-// The update feed. Both entries hit the same /update/ endpoint; the ?lang=zh
-// query tells it to 302 installer downloads to the China CDN mirror instead of
-// R2. The feed metadata is identical either way, so we can freely switch the
-// feed URL between attempts to fall back from one download origin to the
-// other. Legacy Windows appends a /legacy/ segment so it gets the win-legacy
-// release instead of the standard.
-// The endpoint is served by two hosts with the same feed. The first is the
-// default; a check that fails on the current host is retried once on the
-// other, and whichever answered stays in use for the session.
-const FEED_HOSTS = ['https://cowagent.ai', 'https://cowagent.cn']
+// 自有更新源可选多个镜像地址（generic provider，读取 latest*.yml）。
+// 目前 N3Agent 尚未部署自己的更新源，因此默认为空；失败时依次重试下一个地址。
+const FEED_HOSTS: string[] = []
 let feedHost = 0
-const feedBase = () => `${FEED_HOSTS[feedHost]}/update/` + (isLegacyWindows() ? 'legacy/' : '')
-const feedUrlFor = (china: boolean) => {
+const feedUrlFor = (_china: boolean) => {
   if (CONFIGURED_FEED) return withFeedQuery(CONFIGURED_FEED)
-  return withFeedQuery(china ? `${feedBase()}?lang=zh` : feedBase())
+  return ''
 }
 
 // A channel set explicitly at build time (publish.channel) names a dedicated
@@ -113,6 +90,10 @@ let downloadFellBack = false
 
 function applyFeedUrl(): void {
   const url = feedUrlFor(preferChina)
+  if (!url) {
+    log('feed url not configured — 更新功能已禁用')
+    return
+  }
   const channel = packagedChannel()
   try {
     autoUpdater.setFeedURL({ provider: 'generic', url, ...(channel ? { channel } : {}) })
@@ -203,6 +184,10 @@ export function initUpdater(windowGetter: () => BrowserWindow | null): void {
     log('not packaged — updater wiring skipped')
     return
   }
+  if (!CONFIGURED_FEED) {
+    log('update feed not configured — 更新功能已禁用')
+    return
+  }
 
   // User-driven flow: we surface "available" and let the user opt in to the
   // download, rather than pulling bytes silently in the background.
@@ -276,16 +261,21 @@ let userInitiatedCheck = false
 export function checkForUpdates(userInitiated = false): void {
   userInitiatedCheck = userInitiated
   if (!app.isPackaged) {
-    // Dev-only UI harness: set COW_MOCK_UPDATE=1 to simulate an available
+    // Dev-only UI harness: set N3AGENT_MOCK_UPDATE=1 to simulate an available
     // update so the update panel/menu interactions can be exercised in
     // `npm run dev` (where there's no real feed). Never runs in a packaged app.
-    if (process.env.COW_MOCK_UPDATE) {
-      const version = process.env.COW_MOCK_UPDATE_VERSION || '9.9.9'
+    if (process.env.N3AGENT_MOCK_UPDATE) {
+      const version = process.env.N3AGENT_MOCK_UPDATE_VERSION || '9.9.9'
       log(`checkForUpdates: not packaged, MOCK available version=${version}`)
       send({ state: 'available', version, userInitiated: userInitiatedCheck })
       return
     }
     log('checkForUpdates: not packaged, replying not-available')
+    send({ state: 'not-available' })
+    return
+  }
+  if (!CONFIGURED_FEED) {
+    log('checkForUpdates: update feed not configured — 更新功能已禁用, replying not-available')
     send({ state: 'not-available' })
     return
   }
@@ -313,7 +303,7 @@ function runCheck(retryOnOtherHost: boolean): void {
     .catch((err) => {
       const message = err?.message || String(err)
       log(`checkForUpdates: request failed: ${message}`, err instanceof Error && err.stack ? err.stack : '')
-      if (checkRetryPending) {
+      if (checkRetryPending && FEED_HOSTS.length > 1) {
         feedHost = (feedHost + 1) % FEED_HOSTS.length
         applyFeedUrl()
         log(`checkForUpdates: retrying on ${FEED_HOSTS[feedHost]}`)

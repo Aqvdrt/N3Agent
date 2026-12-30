@@ -80,7 +80,7 @@ it('signs in to the built-in agent and gives it the app language', async () => {
   expect({activeId, authed}).toEqual({activeId: 'local', authed: true});
   expect(servers.find(s => s.id === 'local')).toMatchObject({local: true, baseUrl: 'http://127.0.0.1:4000'});
   expect(http.getToken()).toBe('local-token');
-  expect(updateConfig).toHaveBeenCalledWith({cow_lang: 'zh'});
+  expect(updateConfig).toHaveBeenCalledWith({n3agent_lang: 'zh'});
 });
 
 it('signs in to the built-in agent afresh on launch instead of reusing an old token', async () => {

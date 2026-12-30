@@ -188,7 +188,7 @@ def test_middleware_passes_same_origin(open_console):
 
 
 def test_middleware_honours_the_desktop_token(open_console, monkeypatch):
-    monkeypatch.setenv("COW_DESKTOP_TOKEN", "shell-secret")
+    monkeypatch.setenv("N3AGENT_DESKTOP_TOKEN", "shell-secret")
     env = _env(sec_fetch_site="cross-site", x_cow_desktop_token="shell-secret")
     assert _call(open_console, env)[0] == "200 OK"
     env = _env(sec_fetch_site="cross-site", x_cow_desktop_token="guess")

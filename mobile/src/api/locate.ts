@@ -41,7 +41,7 @@ async function isAt(baseUrl: string, instanceId: string): Promise<boolean> {
 
 /**
  * The first of `urls` where the device with this id answers. Only discovery is
- * asked, which any CowAgent that can be paired with answers; no credentials go out.
+ * asked, which any N3Agent that can be paired with answers; no credentials go out.
  */
 export async function locate(urls: string[], instanceId: string, wanted: () => boolean): Promise<string | null> {
   let found: string | null = null;

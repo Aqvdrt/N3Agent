@@ -1,7 +1,7 @@
 /* =====================================================================
    First-run guide on the chat view, shown while no chat model is set up.
    It covers the chat area only, so the sidebar stays usable, and every
-   step can be skipped. Step 1 starts on the CowAgent model service
+   step can be skipped. Step 1 starts on the N3Agent model service
    (approve in the browser, the key is saved), with any other provider,
    key and model a pick away. Step 2 optionally sets the assistant's
    avatar, name and tone. Once skipped, a note above the composer says
@@ -9,11 +9,11 @@
    ===================================================================== */
 
 const PERSONA_STYLE_KEYS = ['persona_style_pro', 'persona_style_fun', 'persona_style_warm', 'persona_style_brief'];
-const DEFAULT_AGENT_NAME = 'CowAgent';
+const DEFAULT_AGENT_NAME = 'N3Agent';
 const CODEX_PROVIDER_ID = 'codex';
 const CUSTOM_MODEL_VALUE = '__custom__';
 // Skipping hides the guide until the tab is closed, as on the desktop app.
-const ONBOARDING_SKIP_KEY = 'cow_onboarding_skipped';
+const ONBOARDING_SKIP_KEY = 'n3agent_onboarding_skipped';
 
 // { state, step, provider, manualKey, avatarFile, originalName } while the guide is open.
 let _ob = null;
@@ -135,7 +135,7 @@ function _openOnboarding(state) {
 
 function _closeOnboarding() {
     const signin = document.getElementById('ob-signin');
-    if (signin) unmountCowAgentSignIn(signin);
+    if (signin) unmountN3AgentSignIn(signin);
     const panel = document.getElementById('onboarding-panel');
     if (panel) panel.remove();
     _ob = null;
@@ -246,12 +246,12 @@ function _providerMeta(id) {
     return ((_ob && _ob.state.providers) || []).find(p => p.id === id) || null;
 }
 
-function _hasCowAgent() {
+function _hasN3Agent() {
     const chat = _ob.state.capabilities.chat || {};
     return (chat.providers || []).includes(COWAGENT_PROVIDER_ID);
 }
 
-// The CowAgent model service leads; every other provider follows in the backend's order.
+// The N3Agent model service leads; every other provider follows in the backend's order.
 function _providerOptions() {
     const ids = ((_ob.state.capabilities.chat || {}).providers || []).slice();
     ids.sort((a, b) => (b === COWAGENT_PROVIDER_ID) - (a === COWAGENT_PROVIDER_ID));
@@ -280,7 +280,7 @@ function _bindModelStep() {
         _ob.manualKey = false;
         _pickProvider(COWAGENT_PROVIDER_ID);
     });
-    _selectProvider(_hasCowAgent() ? COWAGENT_PROVIDER_ID : '');
+    _selectProvider(_hasN3Agent() ? COWAGENT_PROVIDER_ID : '');
 }
 
 function _pickProvider(id) {
@@ -288,9 +288,9 @@ function _pickProvider(id) {
     _setError('');
     const meta = _providerMeta(id);
     const isCodex = id === CODEX_PROVIDER_ID;
-    const isCowAgent = id === COWAGENT_PROVIDER_ID;
-    // A CowAgent key saved before (e.g. in config.json) goes straight to the fields.
-    const signIn = isCowAgent && !(meta && meta.configured);
+    const isN3Agent = id === COWAGENT_PROVIDER_ID;
+    // A N3Agent key saved before (e.g. in config.json) goes straight to the fields.
+    const signIn = isN3Agent && !(meta && meta.configured);
     const fields = !isCodex && (!signIn || _ob.manualKey);
     const codexReady = isCodex && !!(meta && meta.configured && (meta.models || []).length);
 
@@ -298,9 +298,9 @@ function _pickProvider(id) {
     const showSignIn = signIn && !_ob.manualKey;
     document.getElementById('ob-signin-wrap').classList.toggle('hidden', !showSignIn);
     if (showSignIn) {
-        mountCowAgentSignIn(signinHost, { meta, useForChat: true, onDone: _onSignedIn });
+        mountN3AgentSignIn(signinHost, { meta, useForChat: true, onDone: _onSignedIn });
     } else {
-        unmountCowAgentSignIn(signinHost);
+        unmountN3AgentSignIn(signinHost);
     }
     document.getElementById('ob-codex').classList.toggle('hidden', !isCodex || codexReady);
     document.getElementById('ob-key-wrap').classList.toggle('hidden', !fields);
@@ -381,7 +381,7 @@ function _selectedModel() {
     return value === CUSTOM_MODEL_VALUE ? document.getElementById('ob-model-custom').value.trim() : value;
 }
 
-// On the CowAgent sign-in, the browser approval moves on by itself.
+// On the N3Agent sign-in, the browser approval moves on by itself.
 function _onSignIn() {
     return !document.getElementById('ob-signin-wrap').classList.contains('hidden');
 }

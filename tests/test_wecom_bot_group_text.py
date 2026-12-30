@@ -195,7 +195,7 @@ def test_the_agent_gets_the_whole_request(wecom_channel, mode):
 @pytest.fixture
 def config_json(monkeypatch, tmp_path):
     """The config.json that /config writes, in a data dir of its own."""
-    monkeypatch.setenv("COW_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("N3AGENT_DATA_DIR", str(tmp_path))
     # /config reloads the config after writing it; keep the suite's own.
     monkeypatch.setattr(config, "load_config", lambda: None)
     path = tmp_path / "config.json"

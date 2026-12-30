@@ -244,7 +244,7 @@ def _sync_device():
 
 def _deny():
     web.ctx.status = "401 Unauthorized"
-    web.header("WWW-Authenticate", 'Basic realm="CowAgent assets"')
+    web.header("WWW-Authenticate", 'Basic realm="N3Agent assets"')
     web.header("Content-Type", "text/plain; charset=utf-8")
     return "Unauthorized"
 

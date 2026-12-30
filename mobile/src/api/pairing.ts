@@ -31,9 +31,9 @@ export interface Discovery {
 }
 
 /**
- * Why an address isn't a CowAgent this app can pair with, as `body.reason`
+ * Why an address isn't a N3Agent this app can pair with, as `body.reason`
  * of the ApiError thrown: unreachable / timeout / login (a sign-in gateway in
- * front) / outdated (CowAgent from before pairing) / not_cowagent.
+ * front) / outdated (N3Agent from before pairing) / not_cowagent.
  */
 export type DiscoverFailure = 'unreachable' | 'timeout' | 'login' | 'outdated' | 'not_cowagent';
 
@@ -56,8 +56,8 @@ export function sameDevice(instanceId: string | undefined, info: Discovery | nul
   return !instanceId || (!!info && info.id === instanceId);
 }
 
-export const DEVICE_TOKEN_PREFIX = 'cowd.';
-/** The oldest CowAgent this app works with: the first to answer discovery. */
+export const DEVICE_TOKEN_PREFIX = 'n3d.';
+/** The oldest N3Agent this app works with: the first to answer discovery. */
 export const MIN_SERVER_VERSION = '2.3.0';
 const DISCOVER_TIMEOUT_MS = 4000;
 
@@ -150,7 +150,7 @@ export async function discover(baseUrl: string, timeoutMs = DISCOVER_TIMEOUT_MS)
       throw failure('login', baseUrl, e.status);
     }
     if (e.status === 404) {
-      // A CowAgent from before pairing answers, just not at the discovery path.
+      // A N3Agent from before pairing answers, just not at the discovery path.
       const old = await client
         .request<{auth_required?: boolean}>('/auth/check', {anonymous: true, timeoutMs})
         .then(r => !!r && 'auth_required' in r)

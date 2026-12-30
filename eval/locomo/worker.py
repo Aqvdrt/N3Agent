@@ -9,7 +9,7 @@ Every request is one real agent turn (AgentBridge.agent_reply): the product's
 system prompt, tools and memory. After each ingested session the nightly job
 runs for it, as it would in the product: daily summary, then Deep Dream.
 
-Env: COWAGENT_DIR, COW_DATA_DIR (holds the generated config.json), OPENAI_API_KEY, OPENAI_BASE_URL.
+Env: COWAGENT_DIR, N3AGENT_DATA_DIR (holds the generated config.json), OPENAI_API_KEY, OPENAI_BASE_URL.
 """
 import asyncio
 import contextlib
@@ -30,7 +30,7 @@ def send(obj):
 
 
 def setup(req):
-    data_dir = os.environ["COW_DATA_DIR"]
+    data_dir = os.environ["N3AGENT_DATA_DIR"]
     os.makedirs(data_dir, exist_ok=True)
     os.chdir(data_dir)
     sys.path.insert(0, os.environ["COWAGENT_DIR"])
@@ -51,7 +51,7 @@ def setup(req):
         "self_evolution_enabled": False,
         "deep_dream_enabled": False,
         "web_password": "",
-        "cow_lang": "en",
+        "n3agent_lang": "en",
     }
     if req.get("snippet_chars"):
         cfg["memory"] = {"snippet_max_chars": req["snippet_chars"]}

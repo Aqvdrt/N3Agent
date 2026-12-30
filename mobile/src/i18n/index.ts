@@ -65,7 +65,7 @@ interface LangState {
   hydrated: boolean;
   lang: Lang;
   hydrate: () => Promise<void>;
-  /** Local only; callers push `cow_lang` to the server themselves. */
+  /** Local only; callers push `n3agent_lang` to the server themselves. */
   setLang: (lang: Lang) => void;
 }
 

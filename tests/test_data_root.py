@@ -21,7 +21,7 @@ def install(tmp_path, monkeypatch):
     (project / "cli" / "data_root.py").write_text("")
     monkeypatch.setenv("HOME", str(home))
     monkeypatch.setenv("USERPROFILE", str(home))
-    monkeypatch.delenv("COW_DATA_DIR", raising=False)
+    monkeypatch.delenv("N3AGENT_DATA_DIR", raising=False)
     return home, project
 
 
@@ -40,13 +40,13 @@ def _check(project, expected):
 
 def test_new_install_uses_the_home_directory(install):
     home, project = install
-    _check(project, home / ".cow")
+    _check(project, home / ".n3-agent")
 
 
 def test_install_with_config_in_the_project_stays_there(install):
     home, project = install
-    (home / ".cow").mkdir()
-    (home / ".cow" / "config.json").write_text("{}")
+    (home / ".n3-agent").mkdir()
+    (home / ".n3-agent" / "config.json").write_text("{}")
     (project / "config.json").write_text("{}")
     _check(project, project)
 
@@ -54,7 +54,7 @@ def test_install_with_config_in_the_project_stays_there(install):
 def test_variable_wins_over_both(install, monkeypatch):
     home, project = install
     (project / "config.json").write_text("{}")
-    monkeypatch.setenv("COW_DATA_DIR", "~/second")
+    monkeypatch.setenv("N3AGENT_DATA_DIR", "~/second")
     _check(project, home / "second")
 
 
@@ -77,7 +77,7 @@ def test_installer_writes_beside_code_that_only_looks_there(install):
 
 
 def test_service_cli_and_log_agree(tmp_path):
-    env = {**os.environ, "COW_DATA_DIR": str(tmp_path / "data")}
+    env = {**os.environ, "N3AGENT_DATA_DIR": str(tmp_path / "data")}
     code = ("import json, config, common.log, cli.utils, cli.commands.process as p, cli.commands.backup as b;"
             "print('R' + json.dumps([config.get_data_root(), cli.utils.get_data_root(), str(b._data_root()),"
             " common.log._log_path(), p._get_log_file()]))")
@@ -92,7 +92,7 @@ def test_agent_tools_do_not_open_config(tmp_path, monkeypatch):
     from agent.tools.edit.edit import Edit
     from agent.tools.read.read import Read
 
-    monkeypatch.setenv("COW_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("N3AGENT_DATA_DIR", str(tmp_path))
     config = tmp_path / "config.json"
     config.write_text('{"model": "marker-model"}')
     backup = tmp_path / "config.json.backup.1"
@@ -109,7 +109,7 @@ def test_agent_tools_do_not_open_config(tmp_path, monkeypatch):
     assert edit.status == "error" and "marker" in config.read_text()
 
     bash = Bash({"cwd": str(tmp_path)})
-    for command in ("cat config.json", f"cat {config}", "cat ./config.json", "cat ~/.cow/config.json", "cat config.json.backup.1"):
+    for command in ("cat config.json", f"cat {config}", "cat ./config.json", "cat ~/.n3-agent/config.json", "cat config.json.backup.1"):
         assert bash.execute({"command": command}).status == "error", command
     for command in ("cat app/config.json", "echo my-config.json"):
         assert bash.execute({"command": command}).status == "success", command

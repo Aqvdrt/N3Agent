@@ -1,6 +1,6 @@
 """Shared source-update helpers for the CLI and the Web console.
 
-`cow update` and the console one-click updater must not drift: git pull,
+`n3-agent update` and the console one-click updater must not drift: git pull,
 dependency install, and the restart contract live here so both callers run
 the same steps. GitHub is contacted only from `check_for_updates()`, never
 from version/status reads or page load.
@@ -23,7 +23,7 @@ from cli.utils import _ensure_project_on_path, get_data_root, get_project_root
 
 logger = logging.getLogger(__name__)
 
-GITHUB_REPO = "zhayujie/CowAgent"
+GITHUB_REPO = "Aqvdrt/N3Agent"
 GITHUB_RELEASES_URL = f"https://api.github.com/repos/{GITHUB_REPO}/releases"
 STATUS_RELATIVE = Path("tmp") / "web-update-status.json"
 
@@ -147,7 +147,7 @@ def detect_install_kind(root: Optional[str] = None) -> InstallKind:
                 update_supported=False,
                 unsupported_reason=(
                     "Web one-click update cannot restart the Windows process "
-                    "from inside itself. Run `cow update` in a terminal instead."
+                    "from inside itself. Run `n3-agent update` in a terminal instead."
                 ),
                 platform=platform,
             )
@@ -318,7 +318,7 @@ def ensure_clean_checkout(root: str) -> None:
         raise UpdateError(
             "git_pull",
             "The checkout has local changes to tracked files; commit or stash "
-            "them, or run `cow update` in a terminal",
+            "them, or run `n3-agent update` in a terminal",
             changes,
         )
 
@@ -411,7 +411,7 @@ def apply_source_update(
                 "Dependency install failed",
                 deps.stdout or "",
             )
-        _emit(progress, "install_cli", "Reinstalling the cow CLI")
+        _emit(progress, "install_cli", "Reinstalling the n3-agent CLI")
         cli = install_editable(root, python, quiet=quiet)
         if cli.returncode != 0:
             raise UpdateError(
@@ -535,16 +535,16 @@ def _configure_worker_logging(log_file: str) -> None:
 def run_web_update_worker() -> None:
     """Detached entry point: git pull + pip, self-check, then restart.
 
-    No backup step: like `cow update` / `cow restart`, this only touches the
+    No backup step: like `n3-agent update` / `n3-agent restart`, this only touches the
     git checkout. User data lives outside the repo (agent_workspace, default
-    ~/cow) and config.json is git-ignored, so `git pull` never overwrites them.
+    ~/n3-agent) and config.json is git-ignored, so `git pull` never overwrites them.
     """
     root = get_project_root()
     status = read_update_status(root)
     python = status.get("python") or sys.executable
     old_pid = int(status.get("old_pid") or 0)
     log_file = status.get("log_file") or os.path.join(get_data_root(), "nohup.out")
-    pid_file = status.get("pid_file") or os.path.join(root, ".cow.pid")
+    pid_file = status.get("pid_file") or os.path.join(root, ".n3-agent.pid")
 
     _configure_worker_logging(log_file)
     previous_sha = git_rev_parse(root)

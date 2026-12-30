@@ -9,7 +9,7 @@ type DirListing = Awaited<ReturnType<typeof apiClient.browseChannelProject>>
 // Windows lists its drives under this virtual path; it is not a directory to pick.
 const DRIVES = '__DRIVES__'
 
-// Browses directories on the machine CowAgent runs on, which is a remote one
+// Browses directories on the machine N3Agent runs on, which is a remote one
 // when this window operates another device, so the native picker can't serve.
 export const ChannelProjectDialog: React.FC<{
   current: string

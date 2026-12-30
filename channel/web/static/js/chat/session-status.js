@@ -9,7 +9,7 @@
 // The composer is a single textarea shared by every session, so without this
 // the text typed in one conversation followed the user into the next one.
 // Drafts are keyed by runtimeSessionKey and persisted, so they survive a reload.
-const _DRAFTS_KEY = 'cow_chat_drafts';
+const _DRAFTS_KEY = 'n3agent_chat_drafts';
 const _drafts = _loadJSON(_DRAFTS_KEY, {});
 // Conversation the composer currently holds the draft of.
 let _draftKey = runtimeSessionKey(sessionId);
@@ -125,7 +125,7 @@ window.addEventListener('beforeunload', () => { saveComposerDraft(); _persistDra
 // =====================================================================
 // A conversation whose run finished (or that received a message) while the
 // user wasn't looking at it. Persisted so an unseen result survives a reload.
-const _UNREAD_KEY = 'cow_unread_sessions';
+const _UNREAD_KEY = 'n3agent_unread_sessions';
 const _unread = new Set(_loadJSON(_UNREAD_KEY, []));
 // When each conversation was last looked at (ms), so a result that ended
 // before then does not bring the dot back.

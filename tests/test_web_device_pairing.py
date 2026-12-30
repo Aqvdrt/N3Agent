@@ -26,8 +26,8 @@ def env(tmp_path, monkeypatch):
     from channel.web.api import devices as devices_api
     from channel.web.core import _common, devices, identity, pairing
 
-    monkeypatch.setenv("COW_DATA_DIR", str(tmp_path))
-    monkeypatch.delenv("COW_DEPLOYMENT", raising=False)
+    monkeypatch.setenv("N3AGENT_DATA_DIR", str(tmp_path))
+    monkeypatch.delenv("N3AGENT_DEPLOYMENT", raising=False)
     monkeypatch.setitem(config.conf(), "web_password", PASSWORD)
     monkeypatch.setitem(config.conf(), "web_public_url", "")
     monkeypatch.setitem(config.conf(), "device_name", "")
@@ -122,11 +122,11 @@ def test_the_device_id_survives_a_restart(env):
 def test_a_source_deployment_keeps_device_state_out_of_the_project(tmp_path, monkeypatch):
     from cli import utils as cli_utils
 
-    monkeypatch.delenv("COW_DATA_DIR", raising=False)
+    monkeypatch.delenv("N3AGENT_DATA_DIR", raising=False)
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setenv("USERPROFILE", str(tmp_path))  # Windows resolves "~" through USERPROFILE
     path = config.get_device_dir()
-    assert os.path.normpath(os.path.dirname(path)) == os.path.normpath(os.path.join(str(tmp_path), ".cow", "device"))
+    assert os.path.normpath(os.path.dirname(path)) == os.path.normpath(os.path.join(str(tmp_path), ".n3-agent", "device"))
     if os.name != "nt":
         assert stat.S_IMODE(os.stat(path).st_mode) == 0o700
     assert not path.startswith(config.get_root())
@@ -138,7 +138,7 @@ def test_an_unwritable_home_keeps_the_console_working(env, tmp_path, monkeypatch
 
     home = tmp_path / "home-is-a-file"
     home.write_text("")
-    monkeypatch.delenv("COW_DATA_DIR", raising=False)
+    monkeypatch.delenv("N3AGENT_DATA_DIR", raising=False)
     monkeypatch.setenv("HOME", str(home))
     monkeypatch.setenv("USERPROFILE", str(home))  # Windows resolves "~" through USERPROFILE
     monkeypatch.setattr(local_control, "_key", "")
@@ -159,10 +159,10 @@ def test_each_source_checkout_is_an_instance_of_its_own(tmp_path):
 def test_the_agent_cannot_reach_another_instances_device_directory(tmp_path, monkeypatch):
     from agent.tools.read.read import Read
 
-    monkeypatch.delenv("COW_DATA_DIR", raising=False)
+    monkeypatch.delenv("N3AGENT_DATA_DIR", raising=False)
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setenv("USERPROFILE", str(tmp_path))  # Windows resolves "~" through USERPROFILE
-    other = tmp_path / ".cow" / "device"
+    other = tmp_path / ".n3-agent" / "device"
     other.mkdir(parents=True)
     (other / "auth_secret").write_text("x")
     assert Read().execute({"path": str(other / "auth_secret")}).status == "error"
@@ -171,9 +171,9 @@ def test_the_agent_cannot_reach_another_instances_device_directory(tmp_path, mon
 def test_bash_refuses_the_device_directory(tmp_path, monkeypatch):
     from agent.tools.bash.bash import Bash
 
-    monkeypatch.setenv("COW_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("N3AGENT_DATA_DIR", str(tmp_path / "data"))
     custom = tmp_path / "data" / "device"
-    for command in ("cat ~/.cow/device/session.key", f"cat {custom}/auth_secret"):
+    for command in ("cat ~/.n3-agent/device/session.key", f"cat {custom}/auth_secret"):
         result = Bash().execute({"command": command})
         assert result.status == "error" and "Access denied" in str(result.result), command
 
@@ -182,7 +182,7 @@ def test_bash_refuses_the_device_directory(tmp_path, monkeypatch):
 def test_a_linked_context_file_does_not_bring_device_data_into_the_prompt(tmp_path, monkeypatch):
     from agent.prompt.workspace import load_context_files
 
-    monkeypatch.setenv("COW_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("N3AGENT_DATA_DIR", str(tmp_path / "data"))
     secret = tmp_path / "data" / "device" / "session.key"
     secret.parent.mkdir(parents=True)
     secret.write_text("device-secret")
@@ -243,7 +243,7 @@ def test_the_name_defaults_to_the_computers_and_can_be_changed(env, monkeypatch)
 
 
 def test_a_managed_deployment_says_so_and_works_the_same(env, monkeypatch):
-    monkeypatch.setenv("COW_DEPLOYMENT", "managed")
+    monkeypatch.setenv("N3AGENT_DEPLOYMENT", "managed")
     monkeypatch.setitem(config.conf(), "web_password", "")
     monkeypatch.setitem(config.conf(), "device_name", "Team assistant")
     app = _app()
@@ -264,7 +264,7 @@ def test_container_hostnames_are_not_shown_as_names(env, monkeypatch):
     monkeypatch.setattr(identity.sys, "platform", "linux")
     monkeypatch.setattr(identity, "_linux_pretty_name", lambda: "")
     monkeypatch.setattr(identity.socket, "gethostname", lambda: "3f9a1c2b7d4e")
-    assert identity.device_name() == "CowAgent"
+    assert identity.device_name() == "N3Agent"
     identity.reset()
     monkeypatch.setattr(identity.socket, "gethostname", lambda: "nas.local")
     assert identity.device_name() == "nas"
@@ -316,7 +316,7 @@ def console(env, monkeypatch):
 def _local(app, path, method="GET", key="", addr="127.0.0.1", headers=None):
     sent = {"Content-Type": "application/json", **(headers or {})}
     if key:
-        sent["X-Cow-Local-Key"] = key
+        sent["X-N3Agent-Local-Key"] = key
     res = app.request(path, method=method, headers=sent, env={"REMOTE_ADDR": addr},
                       data=json.dumps({}) if method == "POST" else None)
     return res, (json.loads(res.data) if res.data.strip().startswith(b"{") else None)
@@ -367,7 +367,7 @@ def test_redeemed_token_signs_in(env, use):
     app = _app()
     created, paired = _pair(app, _owner_token(app), use=use)
     assert paired["status"] == "success"
-    assert paired["token"].startswith("cowd.")
+    assert paired["token"].startswith("n3d.")
     assert paired["device"]["name"] == "Pixel 9"
     res, _ = _call(app, "/api/sessions", token=paired["token"])
     assert res.status.startswith("200")
@@ -446,7 +446,7 @@ def test_forged_or_mangled_tokens_fail(env):
     app = _app()
     _, paired = _pair(app, _owner_token(app))
     device_id = paired["device"]["id"]
-    for token in (paired["token"] + "x", f"cowd.{device_id}.", f"cowd.d_000000000000.{'a' * 43}", "cowd."):
+    for token in (paired["token"] + "x", f"n3d.{device_id}.", f"n3d.d_000000000000.{'a' * 43}", "n3d."):
         res, _ = _call(app, "/api/sessions", token=token)
         assert res.status.startswith("401"), token
 
@@ -503,8 +503,8 @@ def test_signing_in_with_the_password_is_a_device_too(env):
     app = _app()
     res, body = _call(app, "/auth/login", "POST",
                       {"password": PASSWORD, "device": {"name": "Work phone", "platform": "android"}})
-    assert body["token"].startswith("cowd.")
-    assert "cow_auth_token=cowd." in res.headers.get("Set-Cookie", "")
+    assert body["token"].startswith("n3d.")
+    assert "n3agent_auth_token=n3d." in res.headers.get("Set-Cookie", "")
     _, listed = _call(app, "/api/devices", token=body["token"])
     me = next(d for d in listed["devices"] if d["id"] == listed["current"])
     assert (me["name"], me["platform"], me["via"]) == ("Work phone", "android", "password")
@@ -518,14 +518,14 @@ def test_a_browser_in_use_gets_its_cookie_again_once_a_day(env, monkeypatch):
     monkeypatch.setattr(_common, "_cookie_given_at", {})
     app = _app()
     _, body = _call(app, "/auth/login", "POST", {"password": PASSWORD})
-    cookie = {"Cookie": f"cow_auth_token={body['token']}"}
+    cookie = {"Cookie": f"n3agent_auth_token={body['token']}"}
     res, _ = _call(app, "/api/sessions", headers=cookie)
     assert "Set-Cookie" not in res.headers
 
     clock = _common.time.time() + 86400 + 1
     monkeypatch.setattr(_common.time, "time", lambda: clock)
     res, _ = _call(app, "/api/sessions", headers=cookie)
-    assert f"cow_auth_token={body['token']}" in res.headers.get("Set-Cookie", "")
+    assert f"n3agent_auth_token={body['token']}" in res.headers.get("Set-Cookie", "")
     assert "HttpOnly" in res.headers["Set-Cookie"]
     res, _ = _call(app, "/api/sessions", headers=cookie)
     assert "Set-Cookie" not in res.headers
@@ -555,7 +555,7 @@ def test_a_browser_is_named_after_itself(env):
 def test_the_console_cookie_is_a_device_and_signing_out_revokes_it(env):
     app = _app()
     _, body = _call(app, "/auth/login", "POST", {"password": PASSWORD})
-    cookie = {"Cookie": f"cow_auth_token={body['token']}"}
+    cookie = {"Cookie": f"n3agent_auth_token={body['token']}"}
     assert _call(app, "/api/sessions", headers=cookie)[0].status.startswith("200")
     _call(app, "/auth/logout", "POST", {}, headers=cookie)
     assert _call(app, "/api/sessions", headers=cookie)[0].status.startswith("401")
@@ -591,7 +591,7 @@ def test_setting_the_first_password_keeps_the_caller_signed_in(env, monkeypatch)
     monkeypatch.setitem(config.conf(), "web_password", "")
     app = _app()
     _, body = _call(app, "/config", "POST", {"updates": {"web_password": "first-password-1"}})
-    assert body["auth_token"].startswith("cowd.")
+    assert body["auth_token"].startswith("n3d.")
     assert _call(app, "/api/sessions", token=body["auth_token"])[0].status.startswith("200")
 
 

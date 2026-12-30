@@ -16,7 +16,7 @@ const home: ServerProfile = {
   wsUrl: null,
   instanceId: 'dev_home',
 };
-const TOKEN = 'cowd.d_1.secret';
+const TOKEN = 'n3d.d_1.secret';
 
 const fetchMock = jest.fn();
 let discoveryFailures = 0;

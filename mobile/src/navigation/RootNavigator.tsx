@@ -122,7 +122,7 @@ export function RootNavigator() {
       <View style={[styles.splash, {backgroundColor: t.bg0}]}>
         <View style={styles.brand}>
           <Logo size={80} />
-          <Text style={[styles.brandName, {color: t.t1}]}>CowAgent</Text>
+          <Text style={[styles.brandName, {color: t.t1}]}>N3Agent</Text>
           <ActivityIndicator style={styles.brandSpinner} color={t.t3} />
         </View>
       </View>

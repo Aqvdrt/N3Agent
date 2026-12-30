@@ -149,14 +149,14 @@ def test_threads_it_starts_are_held_to_the_same_bounds(dirs):
     "import os; os.system('true')",
     "import os; os._exit(0)",
     "import os; os.chdir('/')",
-    "import os; os.environ['COW_TEST'] = '1'",
+    "import os; os.environ['N3AGENT_TEST'] = '1'",
 ])
 def test_what_the_whole_app_shares_is_off_limits(dirs, code):
     cwd = os.getcwd()
     result = _tool(dirs[0]).execute({"code": code})
     assert result.status == "error"
     assert "Not possible here" in result.result
-    assert os.getcwd() == cwd and "COW_TEST" not in os.environ
+    assert os.getcwd() == cwd and "N3AGENT_TEST" not in os.environ
 
 
 def test_runs_a_script_with_args_and_forgets_its_modules(dirs):

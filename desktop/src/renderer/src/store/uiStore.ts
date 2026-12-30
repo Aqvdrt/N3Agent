@@ -1,12 +1,12 @@
 import { create } from 'zustand'
 
-const NAV_KEY = 'cow_nav_collapsed'
-const SESSIONS_KEY = 'cow_sessions_collapsed'
-const SESSIONS_WIDTH_KEY = 'cow_session_panel_width'
+const NAV_KEY = 'n3agent_nav_collapsed'
+const SESSIONS_KEY = 'n3agent_sessions_collapsed'
+const SESSIONS_WIDTH_KEY = 'n3agent_session_panel_width'
 export const SESSIONS_MIN_WIDTH = 240
 const SESSIONS_MAX_WIDTH = 600
-const TASK_NOTIFY_KEY = 'cow_task_notify'
-const TASK_NOTIFY_SOUND_KEY = 'cow_task_notify_sound'
+const TASK_NOTIFY_KEY = 'n3agent_task_notify'
+const TASK_NOTIFY_SOUND_KEY = 'n3agent_task_notify_sound'
 
 interface UIState {
   /** Navigation rail collapsed (icon-only) vs expanded (icon + label). */

@@ -75,7 +75,7 @@ const TOOL_ICONS: Record<string, LucideIcon> = {
 }
 
 /** Where the file list's own show/hide state is kept, as in the web console. */
-const SKILL_FILES_PANEL_KEY = 'cow_skill_files_panel'
+const SKILL_FILES_PANEL_KEY = 'n3agent_skill_files_panel'
 
 /**
  * A skill is addressed by name, not by path: which directory a name resolves to

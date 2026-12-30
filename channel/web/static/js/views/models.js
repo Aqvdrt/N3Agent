@@ -2124,7 +2124,7 @@ function openVendorModal(providerId, onSaved) {
             return;
         }
 
-        // The CowAgent model service leads the list, as in the first-run guide.
+        // The N3Agent model service leads the list, as in the first-run guide.
         const pickerOpts = builtinProviders.map(p => ({
             value: p.id,
             label: localizedLabel(p.label),
@@ -2138,7 +2138,7 @@ function openVendorModal(providerId, onSaved) {
         // "Custom" always behaves as an add-new action (multiple entries
         // allowed), so it shows a + mark instead of the configured ✓.
         pickerOpts.forEach(o => { if (o.value === 'custom') { o._isAddNew = true; o._configured = false; } });
-        // Opens on the CowAgent model service while it is not set up; Codex
+        // Opens on the N3Agent model service while it is not set up; Codex
         // signs in with an account rather than a key, so it is never the
         // vendor this picker opens on.
         const defaultId = (unconfigured.find(p => p.id === COWAGENT_PROVIDER_ID)
@@ -2207,7 +2207,7 @@ function fillVendorModalForProvider(providerId) {
     document.getElementById('vendor-modal-api-footer').classList.toggle('hidden', isCodex);
     document.getElementById('vendor-modal-codex-footer').classList.toggle('hidden', !isCodex);
 
-    fillVendorModalCowAgent(meta);
+    fillVendorModalN3Agent(meta);
 
     if (isCodex) {
         document.getElementById('vendor-modal-clear').classList.add('hidden');
@@ -2337,10 +2337,10 @@ function syncVendorBasePresets(presets) {
     }
 }
 
-// CowAgent not set up yet: the browser sign-in comes first and the key
+// N3Agent not set up yet: the browser sign-in comes first and the key
 // fields stay behind a link. Signing in saves the key; it also becomes the
 // chat model when none is set up.
-function fillVendorModalCowAgent(meta) {
+function fillVendorModalN3Agent(meta) {
     const wrap = document.getElementById('vendor-modal-cowagent');
     const host = document.getElementById('vendor-modal-cowagent-signin');
     const back = document.getElementById('vendor-modal-cowagent-back');
@@ -2348,7 +2348,7 @@ function fillVendorModalCowAgent(meta) {
     if (!signIn) {
         wrap.classList.add('hidden');
         back.classList.add('hidden');
-        unmountCowAgentSignIn(host);
+        unmountN3AgentSignIn(host);
         document.getElementById('vendor-modal-save').classList.remove('hidden');
         return;
     }
@@ -2359,10 +2359,10 @@ function fillVendorModalCowAgent(meta) {
         ['vendor-modal-api-fields', 'vendor-modal-catalog-wrap', 'vendor-modal-save']
             .forEach(id => document.getElementById(id).classList.toggle('hidden', !manual));
         if (manual) {
-            unmountCowAgentSignIn(host);
+            unmountN3AgentSignIn(host);
             return;
         }
-        mountCowAgentSignIn(host, {
+        mountN3AgentSignIn(host, {
             meta,
             useForChat,
             onDone: () => {
@@ -2383,7 +2383,7 @@ function fillVendorModalCowAgent(meta) {
 }
 
 function closeVendorModal() {
-    unmountCowAgentSignIn(document.getElementById('vendor-modal-cowagent-signin'));
+    unmountN3AgentSignIn(document.getElementById('vendor-modal-cowagent-signin'));
     stopCodexSetup();
     document.getElementById('vendor-modal-overlay').classList.add('hidden');
 }

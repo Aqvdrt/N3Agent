@@ -33,7 +33,7 @@ from bridge.reply import Reply, ReplyType
 def env(tmp_path, monkeypatch):
     data = tmp_path / "data"
     data.mkdir()
-    monkeypatch.setenv("COW_DATA_DIR", str(data))
+    monkeypatch.setenv("N3AGENT_DATA_DIR", str(data))
     monkeypatch.setitem(config.conf(), "guest_share", {})
     monkeypatch.setattr(contacts, "_claims", {})
     monkeypatch.setattr(contacts, "_setup_owners", {})

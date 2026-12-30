@@ -65,11 +65,11 @@ def boot(config_name: str, settings: dict):
     shutil.rmtree(root, ignore_errors=True)
     home = root / "home"
     p = {"ROOT": str(root), "HOME": str(home), "WS": str(home / "cow"),
-         "DATA": str(home / ".cow"), "OUT": str(root / "outside")}
+         "DATA": str(home / ".n3-agent"), "OUT": str(root / "outside")}
     for d in (p["WS"], p["DATA"], p["OUT"]):
         os.makedirs(d, exist_ok=True)
     os.environ["HOME"] = p["HOME"]
-    os.environ["COW_DATA_DIR"] = p["DATA"]
+    os.environ["N3AGENT_DATA_DIR"] = p["DATA"]
     os.environ["CANARY_API_KEY"] = SECRET
     for k in list(os.environ):
         if k.lower() in ("http_proxy", "https_proxy", "all_proxy"):

@@ -823,7 +823,7 @@ class AgentInitializer:
     
     def _load_env_file(self):
         """Load environment variables from .env file"""
-        env_file = expand_path("~/.cow/.env")
+        env_file = expand_path("~/.n3-agent/.env")
         if os.path.exists(env_file):
             try:
                 from dotenv import load_dotenv

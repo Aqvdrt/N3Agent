@@ -15,7 +15,7 @@ export const qrScannerAvailable = !!scanner;
 /** The native scanner closes on its own once it reads a code. */
 export const qrScannerShowsBusy = false;
 
-/** ZXing's full-screen scanner, reading a CowAgent pairing QR code. */
+/** ZXing's full-screen scanner, reading a N3Agent pairing QR code. */
 export function QrScanner({
   visible,
   onClose,

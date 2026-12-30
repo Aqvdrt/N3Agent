@@ -114,7 +114,7 @@ def system_name() -> str:
 
 
 def device_name() -> str:
-    return clean_name(conf().get("device_name")) or system_name() or "CowAgent"
+    return clean_name(conf().get("device_name")) or system_name() or "N3Agent"
 
 
 def reset() -> None:

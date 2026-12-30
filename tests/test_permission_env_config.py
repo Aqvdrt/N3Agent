@@ -15,7 +15,7 @@ def _env_config(mode, action, key):
     "AGENT_PERMISSION_MODE",
     "WEB_PASSWORD",
     "web_allowed_hosts",
-    "COW_DATA_DIR",
+    "N3AGENT_DATA_DIR",
     "PATH",
     "LD_PRELOAD",
     "PYTHONPATH",

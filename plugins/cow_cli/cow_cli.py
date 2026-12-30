@@ -73,7 +73,7 @@ DEFAULT_ALIASES = {
 
 def _app_name() -> str:
     """Product name shown in command output; a desktop build may rename it."""
-    return (os.environ.get("COW_APP_NAME") or "").strip() or "CowAgent"
+    return (os.environ.get("N3AGENT_APP_NAME") or "").strip() or "CowAgent"
 
 
 # Skills whose install is still running in a worker thread, keyed by
@@ -435,7 +435,7 @@ class CowCliPlugin(Plugin):
             ]
         # The `cow` prefix is named after the default product; a renamed build
         # keeps the slash form only in its help, as does a phone, with no terminal.
-        if os.environ.get("COW_APP_NAME") or is_mobile():
+        if os.environ.get("N3AGENT_APP_NAME") or is_mobile():
             lines = [l for l in lines if "cow <command>" not in l]
         return "\n".join(lines).rstrip()
 
@@ -878,7 +878,7 @@ class CowCliPlugin(Plugin):
                 if resolved:
                     updates["bot_type"] = resolved
 
-        # Write to the data dir (~/.cow in desktop, project root otherwise), not
+        # Write to the data dir (~/.n3-agent in desktop, project root otherwise), not
         # __file__-relative — the latter lives inside the read-only .app bundle
         # when frozen and writing there breaks the macOS code-signature seal.
         from config import get_data_root
@@ -1244,7 +1244,7 @@ class CowCliPlugin(Plugin):
         lines.append(_t("💡 /skill search <关键词>: 搜索技能", "💡 /skill search <keyword>: Search skills"))
         # The hub site is the default product's; a renamed build or another
         # registry leaves it out.
-        if not os.environ.get("COW_APP_NAME") and not custom_skill_hub():
+        if not os.environ.get("N3AGENT_APP_NAME") and not custom_skill_hub():
             lines.append(_t("🌐 https://skills.cowagent.ai  在线浏览全部技能", "🌐 https://skills.cowagent.ai  Browse all skills online"))
         return "\n".join(lines)
 
@@ -1979,7 +1979,7 @@ class CowCliPlugin(Plugin):
 
         conf()["knowledge"] = enabled
 
-        # Data dir (~/.cow in desktop), not __file__-relative — see _config_set.
+        # Data dir (~/.n3-agent in desktop), not __file__-relative — see _config_set.
         from config import get_data_root
         config_path = os.path.join(get_data_root(), "config.json")
         try:

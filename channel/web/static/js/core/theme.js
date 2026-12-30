@@ -6,7 +6,7 @@
 // Theme
 // =====================================================================
 // Each page sets its own default before first paint; light if none did.
-let currentTheme = localStorage.getItem('cow_theme') || window.__COW_DEFAULT_THEME__ || 'light';
+let currentTheme = localStorage.getItem('n3agent_theme') || window.__N3AGENT_DEFAULT_THEME__ || 'light';
 
 function applyTheme() {
     const root = document.documentElement;
@@ -42,7 +42,7 @@ function rerenderMermaidDiagrams() {
 
 function toggleTheme() {
     currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
-    localStorage.setItem('cow_theme', currentTheme);
+    localStorage.setItem('n3agent_theme', currentTheme);
     applyTheme();
 }
 

@@ -535,7 +535,7 @@ export type ConfigUpdates = Partial<{
   agent_permission_mode: PermissionMode;
   web_password: string;
   /** Server-side language for agent replies, logs and the CLI. */
-  cow_lang: 'zh' | 'en';
+  n3agent_lang: 'zh' | 'en';
 }>;
 
 export interface CatalogModel {
@@ -973,7 +973,7 @@ export interface PairedDevice {
   origin?: string;
   last_ip?: string;
   online?: boolean;
-  /** `sync`: another CowAgent that only syncs data through this one. */
+  /** `sync`: another N3Agent that only syncs data through this one. */
   scope?: '' | 'sync';
   instance_id?: string;
 }

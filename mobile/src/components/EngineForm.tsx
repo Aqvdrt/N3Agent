@@ -34,7 +34,7 @@ import {
 import {Sheet} from './Sheet';
 
 /**
- * An Agent may run on an external engine: a program on the computer CowAgent
+ * An Agent may run on an external engine: a program on the computer N3Agent
  * runs on, speaking ACP (Claude Code, Codex, ...). Mirrors the web console's
  * engine form: pick the program, check that it answers, install it when
  * missing, and pass it environment variables.
@@ -166,7 +166,7 @@ function rowsOf(env: Record<string, string> | undefined): EnvRow[] {
   return Object.entries(env ?? {}).map(([key, value]) => ({key, value}));
 }
 
-/** Drops the variables only `fromId` reads and links CowAgent's settings for `toId`, keeping the user's own. */
+/** Drops the variables only `fromId` reads and links N3Agent's settings for `toId`, keeping the user's own. */
 function relinkEnv(rows: EnvRow[], catalog: EngineCatalog | null, fromId: string, toId: string): EnvRow[] {
   const stale = new Set(presetEnvNames(catalog, fromId));
   const linked = rowsOf(presetOf(catalog, toId)?.config_env);
@@ -223,7 +223,7 @@ export function useEngineDraft(engine: AgentEngine | null | undefined, enabled =
   const catalogRef = useRef(catalog);
   catalogRef.current = catalog;
 
-  // An engine with no variables yet gets CowAgent's settings linked.
+  // An engine with no variables yet gets N3Agent's settings linked.
   const linkDefaults = (d: EngineDraft, c: EngineCatalog | null): EngineDraft =>
     d.env.length || !isPreset(d.choice) ? d : {...d, env: rowsOf(presetOf(c, d.choice)?.config_env)};
 
@@ -256,7 +256,7 @@ export function useEngineDraft(engine: AgentEngine | null | undefined, enabled =
 }
 
 /**
- * The row naming the engine, which opens the list of engines; `withBuiltin` offers CowAgent itself
+ * The row naming the engine, which opens the list of engines; `withBuiltin` offers N3Agent itself
  * first. Sits in a SettingCard like any other row.
  */
 export function EnginePickerRow({

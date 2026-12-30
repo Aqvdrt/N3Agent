@@ -130,14 +130,14 @@ export interface PairedDevice {
   via?: 'pairing' | 'password'
   /** The web page it calls from, for a browser console on another address. */
   origin?: string
-  /** `sync`: another CowAgent that joined this one's asset sync and may do nothing else. */
+  /** `sync`: another N3Agent that joined this one's asset sync and may do nothing else. */
   scope?: '' | 'sync'
   instance_id?: string
   last_ip?: string
   online?: boolean
 }
 
-/** The CowAgent device itself, as it introduces itself to signed-in clients. */
+/** The N3Agent device itself, as it introduces itself to signed-in clients. */
 export interface DeviceSelf {
   id: string
   name: string
@@ -241,7 +241,7 @@ export interface UploadResult {
   message?: string
 }
 
-const AUTH_TOKEN_KEY = 'cow_auth_token'
+const AUTH_TOKEN_KEY = 'n3agent_auth_token'
 
 class ApiClient {
   private localBaseUrl = 'http://127.0.0.1:9876'
@@ -435,7 +435,7 @@ class ApiClient {
     const desktopToken = this.isLoopbackBackend() ? await this.getDesktopToken() : ''
     const token = await this.sendableToken()
     return {
-      ...(desktopToken ? { 'X-Cow-Desktop-Token': desktopToken } : {}),
+      ...(desktopToken ? { 'X-N3Agent-Desktop-Token': desktopToken } : {}),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     }
   }
@@ -725,7 +725,7 @@ class ApiClient {
       const res = await this.request<UploadResult>('/upload', {
         method: 'POST',
         body: JSON.stringify(body),
-        headers: { 'X-Cow-Desktop-Token': token },
+        headers: { 'X-N3Agent-Desktop-Token': token },
       })
       if (res?.status === 'success') return res
       console.warn('[api] import by path declined, falling back to upload:', res?.message)
@@ -778,7 +778,7 @@ class ApiClient {
   // ---------------------------------------------------------
 
   // Workspace endpoints accept an optional session so they resolve against the
-  // session's project dir (when one is open) instead of always ~/cow.
+  // session's project dir (when one is open) instead of always ~/n3-agent.
   private sessionQuery(session?: string): string {
     return session ? `&session=${encodeURIComponent(session)}` : ''
   }
@@ -842,7 +842,7 @@ class ApiClient {
     return this.request(`/api/projects?session=${encodeURIComponent(session)}`)
   }
 
-  /** Bind the session to a project dir, or clear it (projectDir=null → ~/cow). */
+  /** Bind the session to a project dir, or clear it (projectDir=null → ~/n3-agent). */
   async selectProject(session: string, projectDir: string | null): Promise<ProjectState & ApiResult> {
     return this.request('/api/projects/select', {
       method: 'POST',
@@ -1096,7 +1096,7 @@ class ApiClient {
     return this.request('/api/devices')
   }
 
-  /** Names this CowAgent device for every client that connects to it. */
+  /** Names this N3Agent device for every client that connects to it. */
   async renameSelf(name: string): Promise<ApiResult & { instance?: DeviceSelf }> {
     return this.request('/api/device', { method: 'PATCH', body: JSON.stringify({ name }) })
   }

@@ -8,7 +8,7 @@
 // has finished. One at a time, in order.
 const MESSAGE_QUEUE_MAX = 5;
 // Persisted like the drafts, so a reload or a closed tab loses nothing.
-const _QUEUES_KEY = 'cow_message_queues';
+const _QUEUES_KEY = 'n3agent_message_queues';
 // runtimeSessionKey -> { items: [{ id, text, raw, quote, attachments }], paused }
 // `text` is what gets sent; `raw` and `quote` are the composer parts it was built from.
 const messageQueues = _loadMessageQueues();
@@ -18,7 +18,7 @@ let _queueSeq = Object.values(messageQueues)
     .reduce((max, q) => Math.max(max, ...q.items.map(item => item.id)), 0);
 // Conversation whose reply was stopped so its first waiting message goes out at once.
 let _sendNowKey = null;
-const _QUEUE_COLLAPSED_KEY = 'cow_message_queue_collapsed';
+const _QUEUE_COLLAPSED_KEY = 'n3agent_message_queue_collapsed';
 let _queueCollapsed = localStorage.getItem(_QUEUE_COLLAPSED_KEY) === '1';
 
 const messageQueueEl = document.getElementById('message-queue');

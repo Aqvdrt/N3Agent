@@ -1,6 +1,6 @@
 """A failed env_config save must not take the stored credentials with it.
 
-``~/.cow/.env`` is where the agent keeps its API keys, and ``_write_env_file``
+``~/.n3-agent/.env`` is where the agent keeps its API keys, and ``_write_env_file``
 rebuilds the whole file from an in-memory dict on every ``set``/``delete``.
 Writing straight into the file truncates it first, so anything that goes wrong
 after that point -- a value the codec cannot encode, a full disk, the process
@@ -35,7 +35,7 @@ HEADER = (
 
 @pytest.fixture()
 def tool(tmp_path):
-    """An EnvConfig pinned to a temp dir; the developer's ~/.cow is never used."""
+    """An EnvConfig pinned to a temp dir; the developer's ~/.n3-agent is never used."""
     instance = EnvConfig(config={})
     instance.env_dir = str(tmp_path)
     instance.env_path = str(tmp_path / ".env")
@@ -167,7 +167,7 @@ def test_a_group_readable_file_is_narrowed_on_its_next_use(tool):
 
 @pytest.fixture()
 def home_env():
-    path = os.path.expanduser("~/.cow/.env")
+    path = os.path.expanduser("~/.n3-agent/.env")
     os.makedirs(os.path.dirname(path), exist_ok=True)
     yield path
     if os.path.exists(path):

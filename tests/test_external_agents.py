@@ -261,8 +261,8 @@ def test_never_picks_always_allow():
 
 def test_child_env_drops_own_credentials(tmp_path, monkeypatch):
     home = tmp_path / "home"
-    (home / ".cow").mkdir(parents=True)
-    (home / ".cow" / ".env").write_text("MY_TOOL_KEY=abcdefgh12345\n")
+    (home / ".n3-agent").mkdir(parents=True)
+    (home / ".n3-agent" / ".env").write_text("MY_TOOL_KEY=abcdefgh12345\n")
     monkeypatch.setenv("HOME", str(home))
     monkeypatch.setenv("USERPROFILE", str(home))
     monkeypatch.setenv("MY_TOOL_KEY", "abcdefgh12345")
@@ -413,7 +413,7 @@ def test_web_pages_go_to_its_websites_dir_outside_the_project(fake, tmp_path, mo
 
 def test_the_phone_does_not_start_engines(fake, monkeypatch):
     transport, work, _ = fake
-    monkeypatch.setenv("COW_DEPLOYMENT", "mobile")
+    monkeypatch.setenv("N3AGENT_DEPLOYMENT", "mobile")
     result = transport.invoke(_request("fake", task=f"EDIT {work}/page.html"))
     assert not result.ok
     assert "cannot start" in result.error
@@ -425,7 +425,7 @@ def test_console_on_the_phone_offers_no_engines(monkeypatch):
 
     from channel.web.api import agents as api
 
-    monkeypatch.setenv("COW_DEPLOYMENT", "mobile")
+    monkeypatch.setenv("N3AGENT_DEPLOYMENT", "mobile")
     monkeypatch.setattr(api, "_require_auth", lambda: None)
     monkeypatch.setattr(api.web, "header", lambda *a, **k: None)
 
@@ -443,7 +443,7 @@ def test_console_on_the_phone_offers_no_engines(monkeypatch):
         out = json.loads(api.AgentsHandler().POST())
         assert out["status"] == "error" and "computer" in out["message"]
 
-    monkeypatch.setenv("COW_DEPLOYMENT", "desktop")
+    monkeypatch.setenv("N3AGENT_DEPLOYMENT", "desktop")
     assert json.loads(api.AgentsHandler().GET())["engines"] is True
 
 

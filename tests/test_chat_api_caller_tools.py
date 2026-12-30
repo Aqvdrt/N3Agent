@@ -416,11 +416,11 @@ def test_the_warning_header_is_only_sent_while_tools_are_ignored(api):
     start(_model_reply(calls=[_call()]))
     delegated = post()
     assert json.loads(delegated.data)["choices"][0]["finish_reason"] == "tool_calls"
-    assert "X-CowAgent-Warning" not in delegated.headers
+    assert "X-N3Agent-Warning" not in delegated.headers
 
     settings["external_api_tools_mode"] = "ignore"
     start(_model_reply("Hi"))
-    assert "ignored" in post().headers["X-CowAgent-Warning"]
+    assert "ignored" in post().headers["X-N3Agent-Warning"]
 
 
 def test_trimming_a_long_conversation_keeps_the_open_calls(api, monkeypatch):

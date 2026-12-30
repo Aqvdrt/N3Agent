@@ -1,10 +1,10 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-    CowAgent installer & management script for Windows.
+    N3Agent installer & management script for Windows.
 .DESCRIPTION
     One-liner install:
-      irm https://cdn.link-ai.tech/code/cow/run.ps1 | iex
+      irm https://raw.githubusercontent.com/Aqvdrt/N3Agent/master/scripts/run.ps1 | iex
     Or from a local clone:
       .\scripts\run.ps1              # install / configure
       .\scripts\run.ps1 start        # start service  (delegates to cow CLI)
@@ -114,12 +114,12 @@ if (-not $IsProjectDir) {
 # Directory holding config.json and the logs; mirrors cli/data_root.py.
 # Code that predates that file only looks in the project directory.
 function Get-DataDir {
-    if ($env:COW_DATA_DIR) { return ($env:COW_DATA_DIR -replace '^~', $HOME) }
+    if ($env:N3AGENT_DATA_DIR) { return ($env:N3AGENT_DATA_DIR -replace '^~', $HOME) }
     if ((Test-Path "$BaseDir\config.json") -or -not (Test-Path "$BaseDir\cli\data_root.py")) { return $BaseDir }
-    return (Join-Path $env:USERPROFILE ".cow")
+    return (Join-Path $env:USERPROFILE ".n3-agent")
 }
 
-# Initialize $UiLang for management commands: prefer cow_lang from an existing
+# Initialize $UiLang for management commands: prefer n3agent_lang from an existing
 # config.json, otherwise fall back to environment detection.
 function Initialize-UiLang {
     if ($script:UiLang) { return }
@@ -128,7 +128,7 @@ function Initialize-UiLang {
     if (Test-Path $cfgFile) {
         try {
             $cfg = Get-Content $cfgFile -Raw | ConvertFrom-Json
-            if ($cfg.cow_lang) { $cfgLang = "$($cfg.cow_lang)" }
+            if ($cfg.n3agent_lang) { $cfgLang = "$($cfg.n3agent_lang)" }
         } catch {}
     }
     switch ($cfgLang) {
@@ -288,11 +288,11 @@ function Assert-Python {
 
 # ── clone project ────────────────────────────────────────────────
 function Install-Project {
-    if (Test-Path "CowAgent") {
+    if (Test-Path "N3Agent") {
         # Auto-backup the existing directory without prompting.
-        $backup = "CowAgent_backup_$(Get-Date -Format 'yyyyMMddHHmmss')"
-        Rename-Item "CowAgent" $backup
-        Write-Warn ((T "已存在 CowAgent 目录，已自动备份为" "Existing 'CowAgent' directory backed up to") + " '$backup'")
+        $backup = "N3Agent_backup_$(Get-Date -Format 'yyyyMMddHHmmss')"
+        Rename-Item "N3Agent" $backup
+        Write-Warn ((T "已存在 N3Agent 目录，已自动备份为" "Existing 'N3Agent' directory backed up to") + " '$backup'")
     }
 
     $gitBin = Get-Command git -ErrorAction SilentlyContinue
@@ -302,7 +302,7 @@ function Install-Project {
         exit 1
     }
 
-    Write-Cow (T "正在克隆 CowAgent 项目..." "Cloning CowAgent project...")
+    Write-Cow (T "正在克隆 N3Agent 项目..." "Cloning N3Agent project...")
     $cloneOk = $false
 
     # Test GitHub connectivity before attempting clone
@@ -310,33 +310,33 @@ function Install-Project {
         $null = Invoke-WebRequest -Uri "https://github.com" -UseBasicParsing -TimeoutSec 5 -ErrorAction Stop
         Write-Cow (T "GitHub 可达，正在从 GitHub 克隆..." "GitHub is reachable, cloning from GitHub...")
         $prevEAP = $ErrorActionPreference; $ErrorActionPreference = "Continue"
-        git clone --depth 10 --progress "https://github.com/zhayujie/CowAgent.git" 2>&1 | ForEach-Object { Write-Host $_ }
+        git clone --depth 10 --progress "https://github.com/Aqvdrt/N3Agent.git" 2>&1 | ForEach-Object { Write-Host $_ }
         if ($LASTEXITCODE -eq 0) { $cloneOk = $true }
         $ErrorActionPreference = $prevEAP
         if (-not $cloneOk) {
-            if (Test-Path "CowAgent") { Remove-Item -Recurse -Force "CowAgent" }
+            if (Test-Path "N3Agent") { Remove-Item -Recurse -Force "N3Agent" }
         }
     } catch {}
 
     if (-not $cloneOk) {
         Write-Warn (T "GitHub 克隆失败或超时，切换到 Gitee 镜像..." "GitHub clone failed or timed out, switching to Gitee mirror...")
         $prevEAP = $ErrorActionPreference; $ErrorActionPreference = "Continue"
-        git clone --depth 10 --progress "https://gitee.com/zhayujie/CowAgent.git" 2>&1 | ForEach-Object { Write-Host $_ }
+        git clone --depth 10 --progress "https://github.com/Aqvdrt/N3Agent.git" 2>&1 | ForEach-Object { Write-Host $_ }
         if ($LASTEXITCODE -eq 0) { $cloneOk = $true }
         $ErrorActionPreference = $prevEAP
         if (-not $cloneOk) {
-            if (Test-Path "CowAgent") { Remove-Item -Recurse -Force "CowAgent" }
+            if (Test-Path "N3Agent") { Remove-Item -Recurse -Force "N3Agent" }
         }
     }
 
     if (-not $cloneOk) {
         Write-Err (T "GitHub 和 Gitee 均克隆失败，请检查网络连接。" "Clone failed from both GitHub and Gitee. Please check your network connection.")
-        Write-Err (T "你也可以手动克隆: git clone https://gitee.com/zhayujie/CowAgent.git" "You can also manually clone: git clone https://gitee.com/zhayujie/CowAgent.git")
+        Write-Err (T "你也可以手动克隆: git clone https://github.com/Aqvdrt/N3Agent.git" "You can also manually clone: git clone https://github.com/Aqvdrt/N3Agent.git")
         Read-Host (T "按回车退出" "Press Enter to exit")
         exit 1
     }
 
-    Set-Location "CowAgent"
+    Set-Location "N3Agent"
     $script:BaseDir = $PWD.Path
     $script:IsProjectDir = $true
     Write-Cow ((T "项目已克隆" "Project cloned") + ": $BaseDir")
@@ -536,7 +536,7 @@ function Add-ScriptsDirToPath {
 
 # ── model selection ──────────────────────────────────────────────
 # Vendors for "use your own API key", in menu order: DeepSeek, Claude, Gemini,
-# OpenAI, MiniMax, Zhipu, Qwen, Doubao, Kimi, MiMo, CowAgent, LinkAI, then Back.
+# OpenAI, MiniMax, Zhipu, Qwen, Doubao, Kimi, MiMo, N3Agent, LinkAI, then Back.
 # Each entry: Provider / default model name / config key field / optional base.
 $ModelChoices = @{
     1  = @{ Provider = "DeepSeek";                Default = "deepseek-flash";                      Field = "deepseek_api_key" }
@@ -549,16 +549,16 @@ $ModelChoices = @{
     8  = @{ Provider = "Doubao (Volcengine Ark)"; Default = "doubao-seed-2-1-pro-260628"; Field = "ark_api_key" }
     9  = @{ Provider = "Kimi (Moonshot)";         Default = "kimi-k3.2-flash";                     Field = "moonshot_api_key" }
     10 = @{ Provider = "MiMo";                    Default = "mimo-v2.6-pro";                       Field = "mimo_api_key" }
-    11 = @{ Provider = "CowAgent";                CowAgent = $true }
+    11 = @{ Provider = "N3Agent";                N3Agent = $true }
     12 = @{ Provider = "LinkAI";                  Default = "deepseek-flash";                      Field = "linkai_api_key";    Linkai = $true }
 }
 
-# How to set up the model: the CowAgent model service, an API key of the
+# How to set up the model: the N3Agent model service, an API key of the
 # user's own, or later in the web console.
 function Select-Model {
     Write-Host ""
     $options = @(
-        (T "CowAgent 模型服务（快速使用全部模型，无需填写 API Key）" "CowAgent model service (quick access to all models, no API key needed)"),
+        (T "N3Agent 模型服务（快速使用全部模型，无需填写 API Key）" "N3Agent model service (quick access to all models, no API key needed)"),
         (T "使用自己的 API Key" "Use your own API key"),
         (T "⏭  跳过（稍后在 Web 控制台配置）" "⏭  Skip (configure later in the web console)")
     )
@@ -579,7 +579,7 @@ function Select-Vendor {
         "Doubao (doubao-seed-2.1, etc.)",
         "Kimi (kimi-k3.2-flash, kimi-k3.1-pro, etc.)",
         "MiMo (mimo-v2.6-pro, etc.)",
-        ("CowAgent (" + (T "填写 CowAgent API Key" "enter a CowAgent API key") + ")"),
+        ("N3Agent (" + (T "填写 N3Agent API Key" "enter a N3Agent API key") + ")"),
         ("LinkAI (" + (T "一个 Key 接入所有模型" "access all models via one API") + ")"),
         (T "← 返回" "← Back")
     )
@@ -589,7 +589,7 @@ function Select-Vendor {
 # Run `cli login` with extra arguments; `$Key` goes in on stdin, never on the
 # command line. The result waits in a private temp file until New-ConfigFile
 # merges it into config.json.
-function Invoke-CowAgentLogin {
+function Invoke-N3AgentLogin {
     param([string[]]$Extra = @(), [string]$Key = "")
     $file = [System.IO.Path]::GetTempFileName()
     $prevEAP = $ErrorActionPreference; $ErrorActionPreference = "Continue"
@@ -604,7 +604,7 @@ function Invoke-CowAgentLogin {
     Pop-Location
     $ErrorActionPreference = $prevEAP
     if ($code -eq 0) {
-        $script:CowAgentLoginFile = $file
+        $script:N3AgentLoginFile = $file
         return $true
     }
     Remove-Item $file -ErrorAction SilentlyContinue
@@ -612,28 +612,28 @@ function Invoke-CowAgentLogin {
     return $false
 }
 
-# A CowAgent API key from the console. The two sites are separate accounts,
+# A N3Agent API key from the console. The two sites are separate accounts,
 # so Chinese installs pick the site the key came from.
-function Read-CowAgentKey {
+function Read-N3AgentKey {
     $site = "global"
     if ($script:UiLang -eq "zh") {
         $idx = Select-Menu -Title "选择 Key 所属站点" -Options @("国内站（cowagent.cn）", "全球站（cowagent.ai）") -Default 1
         if ($idx -eq 1) { $site = "cn" }
     }
     $console = if ($site -eq "cn") { "https://cloud.cowagent.cn/keys" } else { "https://cloud.cowagent.ai/keys" }
-    Write-Info ((T "获取 CowAgent API Key" "Get your CowAgent API key") + ": $console")
+    Write-Info ((T "获取 N3Agent API Key" "Get your N3Agent API key") + ": $console")
     $hint = T "回车跳过，稍后在 Web 控制台填写" "press Enter to skip, set later in web console"
-    $key = Read-Host ((T "请输入" "Enter") + " CowAgent API Key ($hint)")
+    $key = Read-Host ((T "请输入" "Enter") + " N3Agent API Key ($hint)")
     if (-not $key) {
         Write-Warn (T "已跳过模型配置，稍后可在 Web 控制台填写" "Model configuration skipped, you can set it later in the web console")
         return $true
     }
-    return (Invoke-CowAgentLogin -Extra @("--site", $site, "--key-stdin") -Key $key)
+    return (Invoke-N3AgentLogin -Extra @("--site", $site, "--key-stdin") -Key $key)
 }
 
 # Configure model. Only ask for the API key; model name and base default to
 # sensible values and can be changed later in the web console. Returns $false
-# to show the first menu again: going back from the vendor list, or a CowAgent
+# to show the first menu again: going back from the vendor list, or a N3Agent
 # sign-in or key that failed.
 function Configure-Model {
     # Reset model-related state
@@ -643,10 +643,10 @@ function Configure-Model {
     $script:ApiBase      = ""
     $script:ApiBaseField = ""
     $script:UseLinkai    = $false
-    $script:CowAgentLoginFile = ""
+    $script:N3AgentLoginFile = ""
 
     if ($script:ModelChoice -eq 1) {
-        return (Invoke-CowAgentLogin)
+        return (Invoke-N3AgentLogin)
     }
     if ($script:ModelChoice -ne 2) {
         # Skip: leave model unset, will be configured in the web console.
@@ -656,8 +656,8 @@ function Configure-Model {
 
     $m = $ModelChoices[(Select-Vendor)]
     if (-not $m) { return $false }
-    if ($m.CowAgent) {
-        return (Read-CowAgentKey)
+    if ($m.N3Agent) {
+        return (Read-N3AgentKey)
     }
     Write-Cow ((T "正在配置" "Configuring") + " $($m.Provider)...")
     # Show where to obtain a LinkAI key.
@@ -798,7 +798,7 @@ function New-ConfigFile {
     $config = [ordered]@{
         channel_type              = if ($script:ChannelType) { $script:ChannelType } else { "web" }
         model                     = if ($script:ModelName)  { $script:ModelName }  else { "" }
-        cow_lang                  = if ($script:InstallLang) { $script:InstallLang } else { "auto" }
+        n3agent_lang                  = if ($script:InstallLang) { $script:InstallLang } else { "auto" }
         open_ai_api_key           = ""
         open_ai_api_base          = "https://api.openai.com/v1"
         claude_api_key            = ""
@@ -848,8 +848,8 @@ function New-ConfigFile {
         $config[$k] = $script:ChannelExtra[$k]
     }
 
-    # Merge the CowAgent sign-in result
-    $loginFile = $script:CowAgentLoginFile
+    # Merge the N3Agent sign-in result
+    $loginFile = $script:N3AgentLoginFile
     if ($loginFile -and (Test-Path $loginFile) -and (Get-Item $loginFile).Length -gt 0) {
         $login = Get-Content -Raw -Encoding UTF8 $loginFile | ConvertFrom-Json
         foreach ($p in $login.PSObject.Properties) { $config[$p.Name] = $p.Value }
@@ -882,10 +882,10 @@ function Resolve-CowCommand {
 }
 
 # ── start via cow CLI ─────────────────────────────────────────────
-function Start-CowAgent {
-    Write-Cow (T "正在启动 CowAgent..." "Starting CowAgent...")
+function Start-N3Agent {
+    Write-Cow (T "正在启动 N3Agent..." "Starting N3Agent...")
     if (Resolve-CowCommand) {
-        & cow start
+        & n3-agent start
     } else {
         Write-Warn (T "未找到 cow CLI，直接启动..." "cow CLI not found, starting directly...")
         & $PythonCmd "$BaseDir\app.py"
@@ -916,7 +916,7 @@ function Invoke-CowCommand {
 # ── usage ─────────────────────────────────────────────────────────
 function Show-Usage {
     Write-Info "========================================="
-    Write-Info "   CowAgent Management Script (Windows)"
+    Write-Info "   N3Agent Management Script (Windows)"
     Write-Info "========================================="
     Write-Host ""
     Write-Host (T "用法:" "Usage:")
@@ -939,7 +939,7 @@ function Show-Usage {
 function Install-Mode {
     Clear-Host
     Write-Info "========================================="
-    Write-Info "   CowAgent Installation (Windows)"
+    Write-Info "   N3Agent Installation (Windows)"
     Write-Info "========================================="
     Write-Host ""
 
@@ -977,20 +977,20 @@ function Install-Mode {
     # Auto-start after configuration for a true out-of-the-box experience.
     Write-Host ""
     if ($script:AccessInfo) { Write-Cow $script:AccessInfo }
-    Write-Warn (T "提示：需要让 Agent 浏览网页时，运行 cow install-browser 安装浏览器工具" "Tip: to let the Agent browse the web, run 'cow install-browser' to install the browser tool")
-    Start-CowAgent
+    Write-Warn (T "提示：需要让 Agent 浏览网页时，运行 n3-agent install-browser 安装浏览器工具" "Tip: to let the Agent browse the web, run 'n3-agent install-browser' to install the browser tool")
+    Start-N3Agent
 }
 
 # ── update ────────────────────────────────────────────────────────
 function Update-Project {
-    Write-Cow (T "正在更新 CowAgent..." "Updating CowAgent...")
+    Write-Cow (T "正在更新 N3Agent..." "Updating N3Agent...")
     Set-Location $BaseDir
 
     # Stop if running
     $cowBin = Get-Command cow -ErrorAction SilentlyContinue
     if ($cowBin) {
         $prevEAP = $ErrorActionPreference; $ErrorActionPreference = "Continue"
-        & cow stop 2>&1 | Out-Null
+        & n3-agent stop 2>&1 | Out-Null
         $ErrorActionPreference = $prevEAP
     }
 
@@ -1003,7 +1003,7 @@ function Update-Project {
         if ($pullExit -ne 0) {
             Write-Warn (T "GitHub 拉取失败，尝试 Gitee..." "GitHub failed, trying Gitee...")
             $ErrorActionPreference = "Continue"
-            git remote set-url origin https://gitee.com/zhayujie/CowAgent.git 2>&1 | Out-Null
+            git remote set-url origin https://github.com/Aqvdrt/N3Agent.git 2>&1 | Out-Null
             git pull 2>&1 | Out-Null
             $ErrorActionPreference = $prevEAP
         }
@@ -1016,7 +1016,7 @@ function Update-Project {
 
     # Start via python -m cli.cli instead of cow.exe, because the exe may
     # still be cached/locked from the previous installation on Windows.
-    Write-Cow (T "正在启动 CowAgent..." "Starting CowAgent...")
+    Write-Cow (T "正在启动 N3Agent..." "Starting N3Agent...")
     & $PythonCmd -m cli.cli start
 }
 

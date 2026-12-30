@@ -35,9 +35,9 @@ def service(tmp_path, monkeypatch):
     project = tmp_path / "project"
     project.mkdir()
     (project / "startup.py").write_text(STARTUP, encoding="utf-8")
-    monkeypatch.setenv("COW_DATA_DIR", str(data))
+    monkeypatch.setenv("N3AGENT_DATA_DIR", str(data))
     monkeypatch.delenv("AGENT_WORKSPACE", raising=False)
-    monkeypatch.delenv("COW_SERVICE_AGENT_WORKSPACE", raising=False)
+    monkeypatch.delenv("N3AGENT_SERVICE_AGENT_WORKSPACE", raising=False)
     return tmp_path
 
 
@@ -68,7 +68,7 @@ def test_environment_workspace_survives_a_start_from_bash(service, monkeypatch):
 def test_a_service_started_from_bash_can_start_another(service, monkeypatch):
     # What the restarted service's own environment looks like.
     monkeypatch.setenv("AGENT_WORKSPACE", str(service / "earlier-project"))
-    monkeypatch.setenv("COW_SERVICE_AGENT_WORKSPACE", "")
+    monkeypatch.setenv("N3AGENT_SERVICE_AGENT_WORKSPACE", "")
     project = service / "project"
     assert _start_from_bash(project) == [str(service / "configured"), str(project)]
 

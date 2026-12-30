@@ -8,7 +8,7 @@ import config as config_module
 
 @pytest.fixture
 def load(tmp_path, monkeypatch):
-    monkeypatch.setenv("COW_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("N3AGENT_DATA_DIR", str(tmp_path))
     monkeypatch.delenv("AGENT_PERMISSION_MODE", raising=False)
     previous = config_module.config
 
@@ -42,7 +42,7 @@ def test_a_packaged_client_starts_in_workspace_write(load, monkeypatch):
 def test_a_first_console_save_keeps_the_mode_it_ran_with(tmp_path, monkeypatch):
     from channel.web.core import _common
 
-    monkeypatch.setenv("COW_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("N3AGENT_DATA_DIR", str(tmp_path))
     assert _common._read_config_file_for_write()["agent_permission_mode"] == "full-access"
     monkeypatch.setattr(_common, "is_app_bundled", lambda: True)
     assert _common._read_config_file_for_write()["agent_permission_mode"] == "workspace-write"

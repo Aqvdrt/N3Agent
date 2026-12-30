@@ -67,13 +67,13 @@
     // speaks first and the instance default is the fallback.
     window.__cowResolveLang__ = function() {
         return window.__cowNormalizeLang__(window.__GUEST_LANG__)
-            || window.__cowNormalizeLang__(localStorage.getItem('cow_lang'))
+            || window.__cowNormalizeLang__(localStorage.getItem('n3agent_lang'))
             || window.__cowNormalizeLang__(navigator.language || (navigator.languages && navigator.languages[0]))
-            || window.__cowNormalizeLang__(window.__COW_DEFAULT_LANG__)
+            || window.__cowNormalizeLang__(window.__N3AGENT_DEFAULT_LANG__)
             || 'zh';
     };
     (function() {
-        window.__COW_DEFAULT_LANG__ = '{{COW_DEFAULT_LANG}}';
+        window.__N3AGENT_DEFAULT_LANG__ = '{{N3AGENT_DEFAULT_LANG}}';
         window.__GUEST_LANG__ = '{{GUEST_LANG}}';
         // Light unless the embedding site asks otherwise (?theme=dark|auto);
         // a visitor's own toggle still wins.
@@ -81,8 +81,8 @@
         if (wanted === 'auto') {
             wanted = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         }
-        window.__COW_DEFAULT_THEME__ = wanted === 'dark' ? 'dark' : 'light';
-        var theme = localStorage.getItem('cow_theme') || window.__COW_DEFAULT_THEME__;
+        window.__N3AGENT_DEFAULT_THEME__ = wanted === 'dark' ? 'dark' : 'light';
+        var theme = localStorage.getItem('n3agent_theme') || window.__N3AGENT_DEFAULT_THEME__;
         var root = document.documentElement;
         if (theme === 'dark') root.classList.add('dark');
         root.setAttribute('lang', window.__cowResolveLang__());

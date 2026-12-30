@@ -1557,7 +1557,7 @@ class CloudClient(LinkAIClient):
             try:
                 from plugins import PluginManager
                 mgr = PluginManager()
-                instance = mgr.instances.get("COW_CLI")
+                instance = mgr.instances.get("N3AGENT_CLI")
                 if instance and hasattr(instance, "execute"):
                     result = instance.execute(query, session_id=session_id)
                     if result is not None:

@@ -7,7 +7,7 @@ import { createRNOHModulePlugin } from '@rnoh/hvigor-plugin';
 /**
  * Stages the embedded agent kernel (mobile/kernel/harmony_assets.py) into
  * rawfile/cow-kernel before every build. Needs Python 3 on the build machine;
- * set COW_PYTHON if it is not `python` (Windows) or `python3` on PATH. Without
+ * set N3AGENT_PYTHON if it is not `python` (Windows) or `python3` on PATH. Without
  * Python the build goes on with whatever was staged last.
  */
 function cowKernelPlugin(): HvigorPlugin {
@@ -17,7 +17,7 @@ function cowKernelPlugin(): HvigorPlugin {
       node.registerTask({
         name: 'bundleCowKernel',
         run: () => {
-          const python = process.env.COW_PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
+          const python = process.env.N3AGENT_PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
           const script = path.resolve(__dirname, '../../kernel/harmony_assets.py');
           const rawfile = path.resolve(__dirname, 'src/main/resources/rawfile');
           try {
@@ -26,7 +26,7 @@ function cowKernelPlugin(): HvigorPlugin {
             if ((e as NodeJS.ErrnoException).code !== 'ENOENT') {
               throw e;
             }
-            console.warn(`cow-kernel: ${python} not found, set COW_PYTHON; the kernel sources were not updated`);
+            console.warn(`cow-kernel: ${python} not found, set N3AGENT_PYTHON; the kernel sources were not updated`);
           }
         },
         postDependencies: ['default@PreBuild'],

@@ -81,17 +81,17 @@ def _desktop_token_matches(env: Optional[dict] = None) -> bool:
     """Whether the request carries the secret the desktop shell handed us.
 
     The shell generates a random token per launch and passes it in via
-    COW_DESKTOP_TOKEN when it spawns the backend, then sends it back on its own
+    N3AGENT_DESKTOP_TOKEN when it spawns the backend, then sends it back on its own
     requests. A browser tab talking to the same port never sees the env of the
     process, so it can't forge this; a source run without the shell has no
     token, and the check simply fails closed.
     """
-    expected = os.environ.get("COW_DESKTOP_TOKEN", "")
+    expected = os.environ.get("N3AGENT_DESKTOP_TOKEN", "")
     if not expected:
         return False
     if env is None:
         env = getattr(web.ctx, "env", {}) or {}
-    provided = env.get("HTTP_X_COW_DESKTOP_TOKEN", "")
+    provided = env.get("HTTP_X_N3AGENT_DESKTOP_TOKEN", "")
     return bool(provided) and constant_time_equals(provided, expected)
 
 
@@ -391,7 +391,7 @@ def _get_query_token():
 
 
 def _get_cookie_token():
-    return web.cookies().get("cow_auth_token", "") or ""
+    return web.cookies().get("n3agent_auth_token", "") or ""
 
 
 # The browser drops the cookie on the date it was given, while the device it
@@ -404,7 +404,7 @@ _cookie_given_at: dict = {}
 def _set_auth_cookie(token: str) -> None:
     from channel.web.core import devices
 
-    web.setcookie("cow_auth_token", token, expires=_session_expire_seconds(),
+    web.setcookie("n3agent_auth_token", token, expires=_session_expire_seconds(),
                   path="/", httponly=True, samesite="Lax")
     _cookie_given_at[devices.device_id_of(token)] = time.time()
 
@@ -547,7 +547,7 @@ def _get_workspace_root(session_id: str = None, agent_id: str = None) -> str:
     When a session has opened a project directory (or its channel instance has
     a default one), that project is the working directory the file panel /
     preview / ``@`` picker operate in. Otherwise it is the Agent's workspace
-    (``state_root``, e.g. ``~/cow``). Memory and skills always stay in
+    (``state_root``, e.g. ``~/n3-agent``). Memory and skills always stay in
     ``state_root`` regardless; only the working root moves.
     """
     if session_id:

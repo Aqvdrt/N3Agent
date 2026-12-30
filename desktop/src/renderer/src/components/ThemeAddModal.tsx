@@ -81,7 +81,7 @@ const ThemeAddModal: React.FC<{
   const askAgent = async () => {
     if (!(await guardDocEditors())) return
     if (!(await useWorkspaceStore.getState().guardUnsavedEdit())) return
-    const dir = (await window.electronAPI?.getThemesDir?.()) || '~/cow/system/themes'
+    const dir = (await window.electronAPI?.getThemesDir?.()) || '~/n3-agent/system/themes'
     onClose()
     const sid = startNewChat()
     prefillChatInput(sid, tf('theme_agent_prompt', { dir }))

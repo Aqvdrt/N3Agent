@@ -17,7 +17,7 @@ from common.utils import constant_time_equals
 from config import get_device_dir
 
 FILE_NAME = "console.json"
-HEADER = "HTTP_X_COW_LOCAL_KEY"
+HEADER = "HTTP_X_N3AGENT_LOCAL_KEY"
 
 _key = ""
 _host = ""

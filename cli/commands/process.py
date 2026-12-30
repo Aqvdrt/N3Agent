@@ -1,4 +1,4 @@
-"""cow start/stop/restart/status/logs - Process management commands."""
+"""n3-agent start/stop/restart/status/logs - Process management commands."""
 
 import os
 import sys
@@ -35,7 +35,7 @@ def _is_terminal_only() -> bool:
 
 
 def _get_pid_file():
-    return os.path.join(get_project_root(), ".cow.pid")
+    return os.path.join(get_project_root(), ".n3-agent.pid")
 
 
 def _get_log_file():
@@ -303,13 +303,13 @@ def self_restart():
     """Restart from inside the running agent (detached; survives parent death).
 
     Intended to be invoked by the agent itself (e.g. via bash after editing its
-    own code), not by users — so it is hidden from `cow help`. Unlike `restart`,
+    own code), not by users — so it is hidden from `n3-agent help`. Unlike `restart`,
     the actual stop+start runs in a detached relay process that outlives the
     agent's bash child, which would otherwise die together with the main app it
     kills.
     """
     if _IS_WIN:
-        click.echo("self-restart is not supported on Windows; use `cow restart`.", err=True)
+        click.echo("self-restart is not supported on Windows; use `n3-agent restart`.", err=True)
         sys.exit(1)
 
     root = get_project_root()
@@ -370,21 +370,21 @@ def update(ctx):
     req_file = os.path.join(root, "requirements.txt")
 
     if _IS_WIN:
-        # On Windows, `cow.exe` (this process) locks the exe file, so
+        # On Windows, `n3-agent.exe` (this process) locks the exe file, so
         # `pip install -e .` fails with WinError 5.  Write a small .bat
-        # helper that waits for cow.exe to exit, then installs & starts.
+        # helper that waits for n3-agent.exe to exit, then installs & starts.
         bat = os.path.join(root, "_cow_update.bat")
         lines = [
             "@echo off",
             "chcp 65001 >nul",
-            "echo Waiting for cow.exe to exit...",
+            "echo Waiting for n3-agent.exe to exit...",
             "timeout /t 3 /nobreak >nul",
         ]
         if os.path.exists(req_file):
             lines.append('echo Installing dependencies...')
             lines.append(f'"{python}" -m pip install -r requirements.txt -q')
         lines += [
-            "echo Reinstalling cow CLI...",
+            "echo Reinstalling n3-agent CLI...",
             f'"{python}" -m pip install -e . -q',
             "echo Starting CowAgent...",
             f'"{python}" -m cli.cli start --no-logs',
@@ -411,7 +411,7 @@ def update(ctx):
                 [python, "-m", "pip", "install", "-r", "requirements.txt", "-q"],
                 cwd=root,
             )
-        click.echo("Reinstalling cow CLI...")
+        click.echo("Reinstalling n3-agent CLI...")
         subprocess.call(
             [python, "-m", "pip", "install", "-e", ".", "-q"],
             cwd=root,
@@ -431,8 +431,8 @@ def status():
 
     # get_cli_language() calls ensure_sys_path(), which adds the project root
     # to sys.path. Import `common` only AFTER that, otherwise it fails with
-    # ModuleNotFoundError when `cow` runs from outside the project dir.
-    get_cli_language()  # resolve cow_lang so i18n.t reflects config
+    # ModuleNotFoundError when `n3-agent` runs from outside the project dir.
+    get_cli_language()  # resolve n3agent_lang so i18n.t reflects config
     from common import i18n
     _t = i18n.t
 
@@ -444,7 +444,7 @@ def status():
 
     click.echo(_t(f"  版本: v{__version__}", f"  Version: v{__version__}"))
 
-    # Project path bound to this `cow` CLI — disambiguates which checkout the
+    # Project path bound to this `n3-agent` CLI — disambiguates which checkout the
     # command actually controls when the user has multiple clones.
     project_root = get_project_root()
     click.echo(_t(f"  路径: {project_root}", f"  Path: {project_root}"))

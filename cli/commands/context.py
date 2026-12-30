@@ -1,4 +1,4 @@
-"""cow context - Context management commands."""
+"""n3-agent context - Context management commands."""
 
 import click
 

@@ -47,16 +47,16 @@ def get_data_root() -> str:
 def browsers_download_dir() -> str:
     """Directory Playwright downloads its Chromium into.
 
-    We pin it under the writable data root (~/.cow/ms-playwright) rather than
+    We pin it under the writable data root (~/.n3-agent/ms-playwright) rather than
     Playwright's default (~/.cache/ms-playwright or %USERPROFILE%). This keeps
     the frozen desktop build self-contained and makes the download survive app
     updates. Set as PLAYWRIGHT_BROWSERS_PATH for both install and runtime.
 
-    An explicit PLAYWRIGHT_BROWSERS_PATH wins over the ~/.cow default. The
+    An explicit PLAYWRIGHT_BROWSERS_PATH wins over the ~/.n3-agent default. The
     Docker image presets it to /app/ms-playwright, where the build bakes
     Chromium in; honouring it here keeps the installer, the capability probe
     below and Playwright's own launcher pointing at one directory. Ignoring it
-    made has_downloaded_chromium() look under ~/.cow/ms-playwright while the
+    made has_downloaded_chromium() look under ~/.n3-agent/ms-playwright while the
     launcher used /app/ms-playwright, so the bundled Chromium was reported
     missing even though it launched fine.
     """
@@ -66,7 +66,7 @@ def browsers_download_dir() -> str:
     path = os.path.join(get_data_root(), "ms-playwright")
     # Downloaded into the project directory by an earlier version.
     earlier = os.path.join(_PROJECT_ROOT, "ms-playwright")
-    if not os.environ.get("COW_DATA_DIR") and not os.path.isdir(path) and os.path.isdir(earlier):
+    if not os.environ.get("N3AGENT_DATA_DIR") and not os.path.isdir(path) and os.path.isdir(earlier):
         return earlier
     return path
 
@@ -93,7 +93,7 @@ def is_frozen() -> bool:
 def is_desktop() -> bool:
     """True when running as the Electron desktop client (dev or packaged).
 
-    The desktop shell always sets COW_DESKTOP=1 (see python-manager.ts), both in
+    The desktop shell always sets N3AGENT_DESKTOP=1 (see python-manager.ts), both in
     `npm run dev` (runs app.py with the user's Python) and in the packaged build
     (frozen exe). Desktop users have no `cow` CLI, so onboarding must point them
     at the in-chat `/install-browser` command rather than a terminal command.

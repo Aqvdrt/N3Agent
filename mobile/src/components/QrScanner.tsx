@@ -40,7 +40,7 @@ interface CameraKitModule extends TurboModule {
 const FRAME = 240;
 const CORNER = 28;
 
-/** Full-screen camera that reads a CowAgent pairing QR code. */
+/** Full-screen camera that reads a N3Agent pairing QR code. */
 export function QrScanner({
   visible,
   onClose,

@@ -50,7 +50,7 @@ const LANGS: {key: Lang; label: string}[] = [
 
 const PERMISSION_ORDER = Object.keys(PERMISSION_META) as PermissionMode[];
 
-const REPO_URL = 'https://github.com/zhayujie/CowAgent';
+const REPO_URL = 'https://github.com/Aqvdrt/N3Agent';
 
 export function SettingsScreen({navigation}: Props) {
   const t = useTheme();
@@ -101,8 +101,8 @@ export function SettingsScreen({navigation}: Props) {
       return;
     }
     setLang(next);
-    // Agent replies, logs and the CLI follow the server's cow_lang; best effort like the desktop client.
-    updateConfig({cow_lang: next}).catch(() => undefined);
+    // Agent replies, logs and the CLI follow the server's n3agent_lang; best effort like the desktop client.
+    updateConfig({n3agent_lang: next}).catch(() => undefined);
   };
 
   const serverName = local ? localName : server?.name ?? '-';

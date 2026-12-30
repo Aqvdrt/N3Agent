@@ -10,19 +10,19 @@ import os
 def data_root(project_root: str) -> str:
     """The data directory of the install whose code is at ``project_root``.
 
-    1. ``COW_DATA_DIR`` when set (desktop, mobile, docker compose, or a second
+    1. ``N3AGENT_DATA_DIR`` when set (desktop, mobile, docker compose, or a second
        instance started by hand).
     2. ``project_root`` when it holds a config.json: installs made before the
        data moved out of the project directory stay where they are.
-    3. ``~/.cow``. A home that cannot be written to (some system services have
+    3. ``~/.n3-agent``. A home that cannot be written to (some system services have
        none) falls back to ``project_root``.
     """
-    configured = os.environ.get("COW_DATA_DIR")
+    configured = os.environ.get("N3AGENT_DATA_DIR")
     if configured:
         return os.path.expanduser(configured)
     if os.path.lexists(os.path.join(project_root, "config.json")):
         return project_root
-    home = os.path.join(os.path.expanduser("~"), ".cow")
+    home = os.path.join(os.path.expanduser("~"), ".n3-agent")
     if os.path.isfile(os.path.join(home, "config.json")):
         return home
     try:

@@ -24,7 +24,7 @@ available_setting = {
     # and channel replies. Options: "auto" (detect from system locale, default),
     # "zh" (Chinese) or "en" (English). An explicit value locks the language.
     # value: auto/en/zh
-    "cow_lang": "auto",
+    "n3agent_lang": "auto",
     # Optional IANA timezone name (e.g. "Asia/Shanghai", "America/Los_Angeles")
     # used as the default zone for daily memory dates, temporal decay, nightly
     # flush, prompt dates, the time tool, chat hours, and scheduled tasks. Empty string
@@ -260,7 +260,7 @@ available_setting = {
     "weixin_token": "",  # bot_token obtained after WeChat login; leave empty to auto scan-login on startup
     "weixin_base_url": "https://ilinkai.weixin.qq.com",  # Weixin ilink API base URL
     "weixin_cdn_base_url": "https://novac2c.cdn.weixin.qq.com/c2c",  # CDN base URL
-    "weixin_credentials_path": "~/.weixin_cow_credentials.json",  # credentials file path
+    "weixin_credentials_path": "~/.weixin_n3agent_credentials.json",  # credentials file path
     "weixin_proxy": "",  # optional proxy for QR login, for networks that cannot log in directly
     # custom trigger words for chatgpt commands
     "clear_memory_commands": ["#清除记忆"],  # session-reset command; must start with #
@@ -333,7 +333,7 @@ available_setting = {
     "websites_base_url": "",  # Public URL prefix a static server exposes the Agent's websites/ dir at; empty disables published links
     "mcp_oauth_redirect_base": "",  # Base URL for MCP OAuth callback (e.g. http://your-ip:9899); empty uses local web console
     "agent": True,  # whether to enable Agent mode
-    "agent_workspace": "~/cow",  # agent workspace path, used to store skills, memory, etc.
+    "agent_workspace": "~/n3-agent",  # agent workspace path, used to store skills, memory, etc.
     # Optional native multi-agent registry. When empty or omitted, CowAgent
     # synthesizes one "default" agent from agent_workspace and behaves exactly
     # as before. Each configured workspace is a complete CowAgent workspace.
@@ -648,7 +648,7 @@ CONFIG_TO_ENV = {
 # Scripts run by an agent get AGENT_WORKSPACE set to their own directory. This
 # carries the value the service itself was started with (empty: none), so a
 # service started from such a script does not take that directory as its workspace.
-SERVICE_WORKSPACE_ENV = "COW_SERVICE_AGENT_WORKSPACE"
+SERVICE_WORKSPACE_ENV = "N3AGENT_SERVICE_AGENT_WORKSPACE"
 
 
 def workspace_from_env() -> str:
@@ -857,7 +857,7 @@ def load_config():
 
     # Resolve the global UI language as early as possible so that every
     # downstream layer (logs, CLI, agent prompts, channel replies) shares it.
-    resolved_lang = i18n.resolve_language(config.get("cow_lang", "auto"))
+    resolved_lang = i18n.resolve_language(config.get("n3agent_lang", "auto"))
 
     logger.info("[INIT] load config: {}".format(drag_sensitive(config)))
 
@@ -1125,7 +1125,7 @@ def get_data_root():
 
 def get_device_base_dir() -> str:
     """Where every instance on this machine keeps its device directory."""
-    return os.path.join(os.path.expanduser(os.environ.get("COW_DATA_DIR") or "~/.cow"), "device")
+    return os.path.join(os.path.expanduser(os.environ.get("N3AGENT_DATA_DIR") or "~/.n3-agent"), "device")
 
 
 def source_instance_key(root: str) -> str:
@@ -1141,12 +1141,12 @@ def get_device_dir(create: bool = True):
     """Directory for who this install is and who may sign in to it: its device
     id, the paired devices, the session key and the running console's local key.
 
-    It sits under COW_DATA_DIR when set. A source deployment keeps it out of the
-    project directory, under ~/.cow/device, in a folder of its own per project:
+    It sits under N3AGENT_DATA_DIR when set. A source deployment keeps it out of the
+    project directory, under ~/.n3-agent/device, in a folder of its own per project:
     two checkouts, or a checkout beside the desktop app, are separate instances
     with their own devices and keys.
     """
-    data_dir = os.environ.get("COW_DATA_DIR")
+    data_dir = os.environ.get("N3AGENT_DATA_DIR")
     if data_dir:
         path = os.path.join(os.path.expanduser(data_dir), "device")
     else:
@@ -1187,9 +1187,9 @@ def get_weixin_credentials_path(instance_id: str = ""):
     """Resolve the Weixin credentials (token) file path.
 
     Honors an explicit ``weixin_credentials_path`` from config. Otherwise the
-    packaged desktop build (COW_DATA_DIR set) keeps it under the data dir
-    (~/.cow) so all user data stays together, while source deployments retain
-    the legacy ~/.weixin_cow_credentials.json default unchanged.
+    packaged desktop build (N3AGENT_DATA_DIR set) keeps it under the data dir
+    (~/.n3-agent) so all user data stays together, while source deployments retain
+    the legacy ~/.weixin_n3agent_credentials.json default unchanged.
 
     ``instance_id`` isolates the credentials file when several Weixin instances
     run in one process, each logged into a different account: their tokens must
@@ -1199,10 +1199,10 @@ def get_weixin_credentials_path(instance_id: str = ""):
     configured = conf().get("weixin_credentials_path")
     if configured:
         base = os.path.expanduser(configured)
-    elif os.environ.get("COW_DATA_DIR"):
+    elif os.environ.get("N3AGENT_DATA_DIR"):
         base = os.path.join(get_data_root(), "weixin_credentials.json")
     else:
-        base = os.path.expanduser("~/.weixin_cow_credentials.json")
+        base = os.path.expanduser("~/.weixin_n3agent_credentials.json")
     if not instance_id:
         return base
     root, ext = os.path.splitext(base)

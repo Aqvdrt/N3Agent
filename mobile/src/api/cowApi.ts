@@ -114,14 +114,14 @@ export async function probeServer(rawUrl: string): Promise<ServerInfo> {
   }
   const health = await client.request<{status?: string}>('/api/health', {anonymous: true});
   if (health.status !== 'ok') {
-    throw new ApiError('invalid_response', 'Not a CowAgent server');
+    throw new ApiError('invalid_response', 'Not a N3Agent server');
   }
   const auth = await client.request<AuthCheck>('/auth/check', {anonymous: true});
   const version = await client
     .request<{version?: string}>('/api/version', {anonymous: true})
     .catch(() => ({version: undefined}));
   return {
-    name: 'CowAgent',
+    name: 'N3Agent',
     version: version.version ?? 'unknown',
     ws_url: null,
     auth_required: auth.auth_required,
@@ -375,7 +375,7 @@ export type AgentPatch = Partial<
   Pick<AgentProfile, 'name' | 'description' | 'enabled' | 'skills'> & {
     model: string;
     bot_type: string;
-    /** Null moves an Agent off its external engine onto CowAgent, for good. */
+    /** Null moves an Agent off its external engine onto N3Agent, for good. */
     engine: AgentEngine | null;
   }
 >;
@@ -502,7 +502,7 @@ export async function setProviderCredential(providerId: string, apiKey: string, 
   });
 }
 
-export interface CowAgentLoginState {
+export interface N3AgentLoginState {
   phase: 'idle' | 'starting' | 'waiting' | 'done' | 'denied' | 'expired' | 'error';
   configured?: boolean;
   user_code?: string;
@@ -511,9 +511,9 @@ export interface CowAgentLoginState {
   message_key?: string;
 }
 
-/** CowAgent account sign-in on the server: it shows a code, the user approves it in a browser, the key is saved. */
+/** N3Agent account sign-in on the server: it shows a code, the user approves it in a browser, the key is saved. */
 export async function cowagentLogin(action: 'start' | 'status' | 'cancel', body: Record<string, unknown> = {}) {
-  return http.request<CowAgentLoginState>('/api/models', {body: {action: `cowagent_login_${action}`, ...body}});
+  return http.request<N3AgentLoginState>('/api/models', {body: {action: `cowagent_login_${action}`, ...body}});
 }
 
 /** Forgets a built-in vendor's key and base. */

@@ -33,7 +33,7 @@ _RECOMMENDED_MODELS = [
     const.MIMO_V2_6_PRO, const.MIMO_V2_6_FLASH,
 ]
 
-# Chat models served by the CowAgent model API, named as that API names them
+# Chat models served by the N3Agent model API, named as that API names them
 # (some differ from the vendors' own ids, e.g. deepseek-v4.1-flash).
 _COWAGENT_MODELS = [
     "deepseek-v4.1-flash", "deepseek-v4-pro", "deepseek-v4-flash",

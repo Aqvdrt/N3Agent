@@ -10,7 +10,7 @@ export interface ChatDraft {
   attachments: Attachment[]
 }
 
-const STORAGE_KEY = 'cow_chat_drafts'
+const STORAGE_KEY = 'n3agent_chat_drafts'
 const PERSIST_DELAY_MS = 300
 
 const EMPTY_DRAFT: ChatDraft = { text: '', attachments: [] }

@@ -1,4 +1,4 @@
-"""Shared utilities for cow CLI."""
+"""Shared utilities for n3-agent CLI."""
 
 import hashlib
 import os
@@ -74,13 +74,13 @@ def get_data_root() -> str:
 
 def get_device_dir() -> str:
     # Mirrors config.get_device_dir(), without creating it.
-    data_dir = os.environ.get("COW_DATA_DIR")
+    data_dir = os.environ.get("N3AGENT_DATA_DIR")
     if data_dir:
         return os.path.join(os.path.expanduser(data_dir), "device")
     real = os.path.realpath(get_project_root())
-    name = re.sub(r"[^A-Za-z0-9._-]", "", os.path.basename(real))[:40] or "cow"
+    name = re.sub(r"[^A-Za-z0-9._-]", "", os.path.basename(real))[:40] or "n3-agent"
     digest = hashlib.sha256(real.encode("utf-8", "surrogatepass")).hexdigest()[:8]
-    return os.path.join(os.path.expanduser("~/.cow"), "device", f"{name}-{digest}")
+    return os.path.join(os.path.expanduser("~/.n3-agent"), "device", f"{name}-{digest}")
 
 
 def _config_json_path() -> str:
@@ -106,14 +106,14 @@ def load_config_json() -> dict:
 def get_cli_language() -> str:
     """Resolve the CLI UI language using the shared i18n detector.
 
-    Reads the `cow_lang` field from config.json (defaults to "auto") and runs
+    Reads the `n3agent_lang` field from config.json (defaults to "auto") and runs
     the same detection used by the running app, so CLI output matches.
     """
     ensure_sys_path()
     try:
         from common import i18n
 
-        configured = load_config_json().get("cow_lang", "auto")
+        configured = load_config_json().get("n3agent_lang", "auto")
         return i18n.resolve_language(configured)
     except Exception:
         return "en"

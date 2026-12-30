@@ -65,14 +65,14 @@ MAX_ALIAS_LENGTH = 64
 
 def provider_allowed(provider_id) -> bool:
     """Whether this build offers a provider. A build whose models all come
-    from one service lists it in COW_MODEL_PROVIDERS; unset allows all."""
-    allowed = [p.strip() for p in os.environ.get("COW_MODEL_PROVIDERS", "").split(",") if p.strip()]
+    from one service lists it in N3AGENT_MODEL_PROVIDERS; unset allows all."""
+    allowed = [p.strip() for p in os.environ.get("N3AGENT_MODEL_PROVIDERS", "").split(",") if p.strip()]
     return not allowed or provider_id in allowed
 
 
 def _store_path() -> str:
     """Path to the catalog overlay under the instance's shared workspace
-    (``<workspace>/system/models.json``, e.g. ``~/cow/system/models.json``)."""
+    (``<workspace>/system/models.json``, e.g. ``~/n3-agent/system/models.json``)."""
     from common import state_dir
     return str(state_dir.models_catalog_file())
 

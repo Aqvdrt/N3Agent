@@ -6,7 +6,7 @@ import { askConfirm } from './confirmStore'
 import { guardMdEditor, useMdEditorStore } from './mdEditorStore'
 import type { Artifact, ArtifactOrigin, WorkspaceEntry } from '../types'
 
-const WIDTH_KEY = 'cow_workspace_width'
+const WIDTH_KEY = 'n3agent_workspace_width'
 export const WS_MIN_WIDTH = 300
 export const WS_DEFAULT_WIDTH = 440
 

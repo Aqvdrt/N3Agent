@@ -30,7 +30,7 @@ def _plugins_resource_dir():
 def _plugins_data_dir():
     """Writable dir for plugin runtime config (plugins.json). In a frozen
     bundle or a mobile app the resource dir is read-only, so redirect writes to
-    the data root (~/.cow); from source it stays the CWD-relative ./plugins."""
+    the data root (~/.n3-agent); from source it stays the CWD-relative ./plugins."""
     if getattr(sys, "frozen", False) or is_mobile():
         d = os.path.join(get_data_root(), "plugins")
         os.makedirs(d, exist_ok=True)

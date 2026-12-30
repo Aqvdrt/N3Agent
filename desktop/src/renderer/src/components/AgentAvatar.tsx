@@ -102,7 +102,7 @@ const AgentAvatar: React.FC<AgentAvatarProps> = ({ agent, size = 32, className =
     return (
       <img
         src="./logo.jpg"
-        alt={agent?.name || 'CowAgent'}
+        alt={agent?.name || 'N3Agent'}
         draggable={false}
         style={px}
         className={`${radius} object-cover flex-shrink-0 ${className}`}

@@ -1,4 +1,4 @@
-"""CowAgent CLI entry point."""
+"""N3Agent CLI entry point."""
 
 import click
 from cli import __version__
@@ -13,19 +13,19 @@ from cli.commands.codex import codex
 from cli.commands.login import login
 
 
-HELP_TEXT = """Usage: cow COMMAND [ARGS]...
+HELP_TEXT = """Usage: n3-agent COMMAND [ARGS]...
 
-  CowAgent CLI - Manage your CowAgent instance.
+  N3Agent CLI - Manage your N3Agent instance.
 
 Commands:
   help     Show this message.
   version  Show the version.
-  start    Start CowAgent.
-  stop     Stop CowAgent.
-  restart  Restart CowAgent.
-  update   Update CowAgent and restart.
-  status   Show CowAgent running status.
-  logs     View CowAgent logs.
+  start    Start N3Agent.
+  stop     Stop N3Agent.
+  restart  Restart N3Agent.
+  update   Update N3Agent and restart.
+  status   Show N3Agent running status.
+  logs     View N3Agent logs.
   pair     Connect another device (app, desktop, browser).
   login    Sign in to the CowAgent model service.
   codex    Manage Codex subscription sign-in.
@@ -55,7 +55,7 @@ class CowCLI(click.Group):
 @click.group(cls=CowCLI, invoke_without_command=True, context_settings=dict(help_option_names=[]))
 @click.pass_context
 def main(ctx):
-    """CowAgent CLI - Manage your CowAgent instance."""
+    """N3Agent CLI - Manage your N3Agent instance."""
     if ctx.invoked_subcommand is None:
         click.echo(HELP_TEXT.strip())
 
@@ -63,7 +63,7 @@ def main(ctx):
 @main.command()
 def version():
     """Show the version."""
-    click.echo(f"cow {__version__}")
+    click.echo(f"n3-agent {__version__}")
 
 
 @main.command(name='help')

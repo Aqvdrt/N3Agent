@@ -3,7 +3,7 @@
     python bundle.py <dest>
 
 The mobile builds run this and package <dest> as the app's Python code. The
-kernel is the same code a server or the desktop app runs; COW_DEPLOYMENT=mobile
+kernel is the same code a server or the desktop app runs; N3AGENT_DEPLOYMENT=mobile
 selects its mobile behavior at runtime. <dest> is replaced on every run so
 deleted files never linger in the app.
 """

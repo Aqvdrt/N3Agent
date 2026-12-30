@@ -6,7 +6,7 @@ export type SyncMode = 'local' | 'hub' | 'kernel' | 'git'
 
 export interface SyncDevice {
   id: string
-  /** The CowAgent instance id it signed in with, when it said. */
+  /** The N3Agent instance id it signed in with, when it said. */
   instance_id: string
   name: string
   platform: string

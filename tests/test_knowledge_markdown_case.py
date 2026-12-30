@@ -103,7 +103,7 @@ def test_admitted_extension_case_survives_knowledge_consumers(tmp_path, extensio
         **{key: value for key, value in os.environ.items()
            if key.upper() in ('SYSTEMROOT', 'SYSTEMDRIVE', 'WINDIR', 'TEMP', 'TMP', 'COMSPEC', 'PATHEXT')},
         'PATH': os.environ.get('PATH', ''),
-        'HOME': str(home), 'USERPROFILE': str(home), 'COW_DATA_DIR': str(data),
+        'HOME': str(home), 'USERPROFILE': str(home), 'N3AGENT_DATA_DIR': str(data),
         'PYTHONPATH': os.pathsep.join([str(REPO), *sys.path]),
         'PYTHONDONTWRITEBYTECODE': '1',
     }

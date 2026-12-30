@@ -10,7 +10,7 @@ environment. The tools are declared as external-content tools, the same class
 as MCP tools, and they are the only tools the agent gets: the built-in shell
 and file tools would act on this machine instead of the task's environment.
 
-Env: COWAGENT_DIR, COW_DATA_DIR (holds the generated config.json), OPENAI_API_KEY, OPENAI_BASE_URL.
+Env: COWAGENT_DIR, N3AGENT_DATA_DIR (holds the generated config.json), OPENAI_API_KEY, OPENAI_BASE_URL.
 """
 import json
 import os
@@ -26,7 +26,7 @@ def send(obj):
 
 
 def setup(req):
-    data_dir = os.environ["COW_DATA_DIR"]
+    data_dir = os.environ["N3AGENT_DATA_DIR"]
     os.makedirs(data_dir, exist_ok=True)
     os.chdir(data_dir)
     sys.path.insert(0, os.environ["COWAGENT_DIR"])

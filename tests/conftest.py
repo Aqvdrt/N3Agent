@@ -22,7 +22,7 @@ import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-# Redirecting agent_workspace is not enough: ~/.cow/.env, a restore target
+# Redirecting agent_workspace is not enough: ~/.n3-agent/.env, a restore target
 # without agent_workspace and every other "~" path resolve through the home
 # directory itself. Set before any test module is imported.
 _FAKE_HOME = tempfile.mkdtemp(prefix="cow-tests-home-")
@@ -34,7 +34,7 @@ atexit.register(shutil.rmtree, _FAKE_HOME, ignore_errors=True)
 # read the developer's real config.json and mirror its API keys into
 # os.environ, where later tests can pick them up and call real providers.
 _FAKE_DATA_ROOT = tempfile.mkdtemp(prefix="cow-tests-data-")
-os.environ["COW_DATA_DIR"] = _FAKE_DATA_ROOT
+os.environ["N3AGENT_DATA_DIR"] = _FAKE_DATA_ROOT
 atexit.register(shutil.rmtree, _FAKE_DATA_ROOT, ignore_errors=True)
 
 _WEB_DIR = os.path.join(os.path.dirname(__file__), "..", "channel", "web")
@@ -154,7 +154,7 @@ def no_real_browser_launch():
     the launch path replace ``_launch_browser`` on the instance, which still
     takes precedence over this class-level stand-in.
     """
-    if os.environ.get("COW_BROWSER_NATIVE_TEST") == "1":
+    if os.environ.get("N3AGENT_BROWSER_NATIVE_TEST") == "1":
         yield
         return
 
@@ -163,7 +163,7 @@ def no_real_browser_launch():
     real_launch = BrowserService._launch_browser
 
     def refuse_launch(self):
-        raise RuntimeError("real browser launch is disabled in tests (set COW_BROWSER_NATIVE_TEST=1)")
+        raise RuntimeError("real browser launch is disabled in tests (set N3AGENT_BROWSER_NATIVE_TEST=1)")
 
     BrowserService._launch_browser = refuse_launch
     try:

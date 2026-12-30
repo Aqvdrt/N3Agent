@@ -4,7 +4,7 @@ import { useSessionStore } from './sessionStore'
 // Conversations whose run finished (or that received a message) while the user
 // wasn't looking at them. Shown as a dot in the session list and as a badge on
 // the taskbar / Dock icon. Persisted so an unseen result survives a restart.
-const STORAGE_KEY = 'cow_unread_sessions'
+const STORAGE_KEY = 'n3agent_unread_sessions'
 
 function load(): Record<string, true> {
   try {

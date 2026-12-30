@@ -1,7 +1,7 @@
 """
 Shared credential-path guard for file tools.
 
-The agent's API keys live in ~/.cow/.env and must only ever be reached through
+The agent's API keys live in ~/.n3-agent/.env and must only ever be reached through
 the env_config tool. Every tool that can surface file contents to the model has
 to apply the same check - guarding only the read tool leaves the others as
 bypasses (a successful edit, for example, returns a diff containing the
@@ -9,7 +9,7 @@ surrounding lines).
 
 Scope is deliberately narrow (the credential file and its process-environment
 aliases) so this does not re-broaden the block that issue #2863 intentionally
-narrowed to ~/.cow/.env. See also issue #2913 for the bypasses handled here.
+narrowed to ~/.n3-agent/.env. See also issue #2913 for the bypasses handled here.
 Also covered are config.json, which holds the same keys (see ``_config_files``),
 and the device directories (``config.get_device_dir``
 and the others beside it): the console's session key and the list of who may
@@ -31,7 +31,7 @@ from common.utils import expand_path
 _MIN_SECRET_LEN = 8
 
 # Paths whose CONTENT mirrors the process environment (and thus any secrets
-# loaded from ~/.cow/.env). Reading them bypasses the env_config boundary.
+# loaded from ~/.n3-agent/.env). Reading them bypasses the env_config boundary.
 # Matches /proc/self/environ, /proc/thread-self/environ and /proc/<pid>/environ.
 _PROC_ENVIRON_RE = re.compile(r"^/proc/(\d+|self|thread-self)/environ$")
 
@@ -45,11 +45,11 @@ DENIED_MESSAGE = (
 def is_credential_path(absolute_path: str) -> bool:
     """Return True if *absolute_path* points at protected credential data.
 
-    Beyond the literal ~/.cow/.env file, this also blocks two real bypass
+    Beyond the literal ~/.n3-agent/.env file, this also blocks two real bypass
     surfaces reported in issue #2913:
       1. /proc/<pid|self|thread-self>/environ - a second view of the
-         process environment that leaks secrets loaded from ~/.cow/.env.
-      2. Symlinks resolving to ~/.cow/.env; an exact abspath match keeps the
+         process environment that leaks secrets loaded from ~/.n3-agent/.env.
+      2. Symlinks resolving to ~/.n3-agent/.env; an exact abspath match keeps the
          link target and can be bypassed.
     """
     # Compare on both the normalized path and the symlink-resolved path,
@@ -91,7 +91,7 @@ def _config_files() -> List[str]:
     default one and the one an older install keeps in the project directory."""
     from config import get_data_root, get_root
 
-    roots = {get_data_root(), get_root(), expand_path("~/.cow")}
+    roots = {get_data_root(), get_root(), expand_path("~/.n3-agent")}
     return [os.path.join(root, "config.json") for root in roots]
 
 
@@ -101,7 +101,7 @@ _CONFIG_WORD_RE = re.compile(r"[^\s'\"`=@<>;|&(){},]*config\.json[^\s'\"`<>;|&()
 def names_credential_path(command: str, cwd: str) -> bool:
     """Whether a shell command names protected credential data outright. A
     path the command builds as it runs is not seen here."""
-    if re.search(r"\.cow[/\\](\.env|device|config\.json)", command):
+    if re.search(r"\.n3-agent[/\\](\.env|device|config\.json)", command):
         return True
     if any(p and p in command for p in credential_paths()):
         return True
@@ -112,13 +112,13 @@ def names_credential_path(command: str, cwd: str) -> bool:
 
 
 def _credential_file() -> str:
-    return expand_path("~/.cow/.env")
+    return expand_path("~/.n3-agent/.env")
 
 
 def _device_dirs() -> List[str]:
     from config import get_device_base_dir, get_device_dir
 
-    return list({get_device_dir(create=False), get_device_base_dir(), expand_path("~/.cow/device")})
+    return list({get_device_dir(create=False), get_device_base_dir(), expand_path("~/.n3-agent/device")})
 
 
 def credential_paths() -> List[str]:
@@ -174,7 +174,7 @@ def _dotenv_pairs(path: str) -> Iterable[tuple]:
 
 def known_secrets() -> List[str]:
     """Credential values the agent's tools could surface: credential-named
-    entries in the loaded config, in ~/.cow/.env and in the process
+    entries in the loaded config, in ~/.n3-agent/.env and in the process
     environment. Longest first, so a key containing another is masked whole."""
     values: List[str] = []
     try:
@@ -183,7 +183,7 @@ def known_secrets() -> List[str]:
         _config_secrets(dict(conf()), values)
     except Exception:
         pass
-    values += [v for k, v in _dotenv_pairs(expand_path("~/.cow/.env")) if _is_secret_name(k)]
+    values += [v for k, v in _dotenv_pairs(expand_path("~/.n3-agent/.env")) if _is_secret_name(k)]
     values += [v for k, v in os.environ.items() if _is_secret_name(k)]
     # A value that is part of the home or workspace path (a token set to the
     # login name, say) is no secret, and masking it would break every file

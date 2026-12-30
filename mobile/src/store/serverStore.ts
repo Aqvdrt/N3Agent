@@ -224,7 +224,7 @@ function guardIdentity(profile: ServerProfile, confirmed = false) {
       if (reason === 'unreachable' || reason === 'timeout' || gateway) {
         return 'unreachable';
       }
-      // Something answers there, but not as a CowAgent this app works with.
+      // Something answers there, but not as a N3Agent this app works with.
       setProblem(profile.id, describePairError(e));
       return 'wrong_device';
     }
@@ -259,7 +259,7 @@ function setProblem(id: string, problem: string | null) {
 }
 
 /**
- * An older CowAgent accepts the password but has no discovery, so the identity
+ * An older N3Agent accepts the password but has no discovery, so the identity
  * check would sign the app out a minute later: refuse it up front instead.
  */
 async function requireCurrentServer(baseUrl: string) {
@@ -357,7 +357,7 @@ async function syncKernelLanguage() {
   if (!langs.hydrated) {
     await langs.hydrate();
   }
-  await updateConfig({cow_lang: getLang()}).catch(() => undefined);
+  await updateConfig({n3agent_lang: getLang()}).catch(() => undefined);
 }
 
 /**

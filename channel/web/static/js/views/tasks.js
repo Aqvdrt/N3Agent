@@ -12,7 +12,7 @@ let runsLoaded = false;
 // The board or the list, whichever was picked last, is where the view opens
 // when nothing names a tab. Records is only passed through, mostly from a
 // notification, so it is not remembered.
-const TASKS_TAB_KEY = 'cow_tasks_tab';
+const TASKS_TAB_KEY = 'n3agent_tasks_tab';
 
 function rememberedTasksTab() {
     try {

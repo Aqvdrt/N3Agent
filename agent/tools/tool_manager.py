@@ -330,7 +330,7 @@ class ToolManager:
 
     def _read_mcp_json_signature(self):
         """
-        Return (mtime, sha256_of_bytes, plugin_revision) for ~/cow/mcp.json
+        Return (mtime, sha256_of_bytes, plugin_revision) for ~/n3-agent/mcp.json
         without parsing. The file fields are None if it doesn't exist or is
         unreadable; the revision changes when plugins add or drop MCP servers.
         Cheap enough (one stat + one small read) to call on every agent init.
@@ -355,7 +355,7 @@ class ToolManager:
     def _load_mcp_configs(self, strict: bool = False) -> list:
         """
         Load MCP server configs with priority:
-          1. ~/cow/mcp.json  (supports both mcpServers and mcp_servers keys)
+          1. ~/n3-agent/mcp.json  (supports both mcpServers and mcp_servers keys)
           2. config.json mcp_servers field (fallback)
 
         ``strict`` is for the reconcile path: there, an unreadable or
@@ -460,7 +460,7 @@ class ToolManager:
 
     def refresh_mcp_if_changed(self):
         """
-        Cheap check whether ~/cow/mcp.json has changed since last load.
+        Cheap check whether ~/n3-agent/mcp.json has changed since last load.
         If it has, do a diff-based reload: start newly added servers,
         shut down removed ones, and restart any whose config was edited.
         Untouched servers are left running.

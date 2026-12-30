@@ -1,8 +1,8 @@
 """Opt-in real browser checks for upload, click by position, wait for text and
 CSS-scale screenshots.
 
-Run with COW_BROWSER_NATIVE_TEST=1 and an installed system Chrome/Edge plus
-Playwright (or COW_TEST_BROWSER_ENGINE=chromium for a downloaded Chromium).
+Run with N3AGENT_BROWSER_NATIVE_TEST=1 and an installed system Chrome/Edge plus
+Playwright (or N3AGENT_TEST_BROWSER_ENGINE=chromium for a downloaded Chromium).
 """
 
 import os
@@ -11,7 +11,7 @@ import struct
 
 import pytest
 
-pytestmark = pytest.mark.skipif(os.environ.get("COW_BROWSER_NATIVE_TEST") != "1", reason="opt-in installed browser test")
+pytestmark = pytest.mark.skipif(os.environ.get("N3AGENT_BROWSER_NATIVE_TEST") != "1", reason="opt-in installed browser test")
 
 
 @pytest.fixture
@@ -21,7 +21,7 @@ def tool(tmp_path, monkeypatch):
     from agent.tools.browser.browser_env import detect_system_chrome
     from agent.tools.browser.browser_tool import BrowserTool
 
-    engine = os.environ.get("COW_TEST_BROWSER_ENGINE", "system-chrome")
+    engine = os.environ.get("N3AGENT_TEST_BROWSER_ENGINE", "system-chrome")
     if engine == "system-chrome" and detect_system_chrome() is None:
         pytest.skip("no installed system Chrome/Edge")
     monkeypatch.setattr(browser_settings, "live_config", lambda: {})
@@ -88,11 +88,11 @@ def test_upload_refuses_missing_and_credential_files(tool, tmp_path, monkeypatch
     assert missing.status == "error" and "not found" in missing.result
 
     home = tmp_path / "home"
-    (home / ".cow").mkdir(parents=True)
-    (home / ".cow" / ".env").write_text("OPENAI_API_KEY=secret", encoding="utf-8")
+    (home / ".n3-agent").mkdir(parents=True)
+    (home / ".n3-agent" / ".env").write_text("OPENAI_API_KEY=secret", encoding="utf-8")
     monkeypatch.setenv("HOME", str(home))
     monkeypatch.setenv("USERPROFILE", str(home))
-    denied = tool.execute({"action": "upload", "files": ["~/.cow/.env"]})
+    denied = tool.execute({"action": "upload", "files": ["~/.n3-agent/.env"]})
     assert denied.status == "error" and denied.result == DENIED_MESSAGE
     assert _eval(tool, "document.getElementById('picker').files.length") == "0"
 
