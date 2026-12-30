@@ -54,7 +54,7 @@ build/
 # track the build outputs or local venv.
 !desktop/build/
 desktop/build/*
-!desktop/build/cowagent-backend.spec
+!desktop/build/n3agent-backend.spec
 !desktop/build/requirements-desktop.txt
 !desktop/build/build-backend.sh
 !desktop/build/stamp-backend-version.sh
