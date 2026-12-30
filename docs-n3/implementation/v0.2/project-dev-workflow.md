@@ -328,6 +328,26 @@ irm https://raw.githubusercontent.com/Aqvdrt/N3Agent/master/scripts/run.ps1 | ie
 
 ---
 
+### 常见坑：服务器上仍显示旧 CowAgent / 路径 `/root/CowAgent`
+
+原因：旧 CowAgent 与 N3Agent 都提供顶层 `cli` 包，若旧 `cowagent` 以 editable 方式残留，Python 可能优先导入旧包，导致 `n3-agent` 实际运行旧代码；同时旧服务可能仍占用端口。
+
+```bash
+cow stop 2>/dev/null || true
+python3 -m pip uninstall -y cowagent n3agent
+cd ~/N3Agent            # 或你的安装目录
+python3 -m pip install -e .
+hash -r
+which -a n3-agent cow   # 只剩新的 n3-agent
+cd /tmp && python3 -c "import cli; print(cli.__file__)"   # 应指向 ~/N3Agent/cli/__init__.py
+n3-agent status
+n3-agent start
+```
+
+`run.sh` 现已自动检测并卸载旧 `cowagent` 包、校验 `cli` 导入路径；若脚本报导入路径不符会中止并提示手动清理。
+
+---
+
 ## 九、自动更新机制
 
 ### 1. 上游机制（已关闭）

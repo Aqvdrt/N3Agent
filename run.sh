@@ -586,15 +586,46 @@ install_dependencies() {
 
     rm -f /tmp/pip_install.log
 
-    # Register `cow` CLI command via editable install
+    # 旧 CowAgent 与 N3Agent 共享顶层 `cli` 包；若旧包仍以 editable 方式安装，
+    # pip 的 finder 可能先导入旧代码，导致 `n3-agent` 实际运行 /root/CowAgent 的旧 CLI。
+    if $PYTHON_CMD -m pip show cowagent > /dev/null 2>&1; then
+        echo -e "${YELLOW}⚠️  Detected legacy CowAgent package; stopping and removing it to avoid cli module conflict...${NC}"
+        if command -v cow &> /dev/null; then
+            cow stop > /dev/null 2>&1 || true
+        fi
+        $PYTHON_CMD -m pip uninstall -y cowagent > /dev/null 2>&1 || true
+    fi
+
+    # Register `n3-agent` CLI command via editable install
     echo -e "${YELLOW}Registering n3-agent CLI...${NC}"
     set +e
-    $PYTHON_CMD -m pip install -e . $PIP_EXTRA_ARGS $PIP_MIRROR > /dev/null 2>&1
+    local _cli_install_log="/tmp/pip_install_cli.log"
+    if ! $PYTHON_CMD -m pip install -e . $PIP_EXTRA_ARGS $PIP_MIRROR > "$_cli_install_log" 2>&1; then
+        echo -e "${YELLOW}⚠️  Editable install failed, retrying with force-reinstall...${NC}"
+        $PYTHON_CMD -m pip install -e . --force-reinstall --no-deps $PIP_EXTRA_ARGS $PIP_MIRROR >> "$_cli_install_log" 2>&1
+    fi
     if command -v n3-agent &> /dev/null; then
+        # 在 /tmp 下检查导入来源，避免当前目录的 cli/ 掩盖真实安装路径
+        local _cli_root
+        _cli_root=$(cd /tmp && $PYTHON_CMD -c "import os, cli; print(os.path.dirname(os.path.dirname(os.path.abspath(cli.__file__))))" 2>/dev/null || true)
+        if [ -n "$_cli_root" ] && [ "$_cli_root" != "$BASE_DIR" ]; then
+            echo -e "${YELLOW}⚠️  n3-agent still resolves to $_cli_root; cleaning conflicting legacy install...${NC}"
+            $PYTHON_CMD -m pip uninstall -y cowagent > /dev/null 2>&1 || true
+            $PYTHON_CMD -m pip install -e . --force-reinstall --no-deps $PIP_EXTRA_ARGS $PIP_MIRROR > "$_cli_install_log" 2>&1
+            _cli_root=$(cd /tmp && $PYTHON_CMD -c "import os, cli; print(os.path.dirname(os.path.dirname(os.path.abspath(cli.__file__))))" 2>/dev/null || true)
+        fi
+        if [ -n "$_cli_root" ] && [ "$_cli_root" != "$BASE_DIR" ]; then
+            echo -e "${RED}❌ n3-agent still imports cli from $_cli_root (expected $BASE_DIR).${NC}"
+            echo -e "${YELLOW}Run: $PYTHON_CMD -m pip uninstall -y cowagent n3agent && $PYTHON_CMD -m pip install -e .${NC}"
+            [ -f "$_cli_install_log" ] && tail -20 "$_cli_install_log"
+            rm -f "$_cli_install_log"
+            exit 1
+        fi
         echo -e "${GREEN}✅ n3-agent CLI registered.${NC}"
     else
         echo -e "${YELLOW}⚠️  n3-agent CLI not in PATH, you can still use: $PYTHON_CMD -m cli.cli${NC}"
     fi
+    rm -f "$_cli_install_log"
     set -e
 }
 
